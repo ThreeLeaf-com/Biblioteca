@@ -188,9 +188,9 @@ or a query listener instead.
   array; `laravel/framework`'s `config/database.php` defaults it to `true` and
   `orchestra/testbench-core`'s `LoadConfiguration` defaults it to `false`.
 - Verified 2026-12-04 by execution on PHP 8.6.0 with no coverage driver —
-  `./vendor/bin/phpunit` printed "No tests executed!" and exited 1 with
-  PHPUnit 12.5.43 (unchanged `staging`) and 12.5.45; `--no-coverage` reported
-  `OK (312 tests, 1008 assertions)`.
+  `./vendor/bin/phpunit` printed "No tests executed!" with PHPUnit 12.5.43
+  (unchanged `staging`) and 12.5.45; with 12.5.45 it exited 1.
+  `--no-coverage` reported `OK (312 tests, 1008 assertions)`.
 - Verified 2026-09-04 against git HEAD — suite names, directories, and the
   `<source><include>./src</include></source>` block read from `phpunit.xml`.
 - Verified 2026-10-24 against git history — `.github/workflows/tests.yaml` was
