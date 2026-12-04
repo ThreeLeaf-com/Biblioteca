@@ -4,7 +4,7 @@ title: Testing Strategy
 description: The PHPUnit suites, how Laravel compatibility is checked, the runtime-dependency guard, how the coverage badge is produced, how to verify tests by mutation, and how foreign keys are enforced in feature tests.
 resource: phpunit.xml
 tags: [testing, phpunit, compatibility, coverage, mutation, transactions]
-timestamp: 2026-10-24T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # Testing Strategy
@@ -26,6 +26,12 @@ Run the suite with the project's configured test command:
 ```bash
 ./vendor/bin/phpunit
 ```
+
+When PHP has no coverage driver (no Xdebug or PCOV), this command prints
+"No code coverage driver available" and "No tests executed!", because
+`phpunit.xml` asks for coverage reports. That is not a pass. Run
+`./vendor/bin/phpunit --no-coverage` instead; it runs every test without
+coverage. Verified 2026-12-04 with PHPUnit 12.5.43 and 12.5.45 on PHP 8.6.0.
 
 Because this is a package rather than an application, feature tests boot a
 minimal Laravel through `orchestra/testbench` rather than a full application
