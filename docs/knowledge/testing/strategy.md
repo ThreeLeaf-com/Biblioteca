@@ -4,7 +4,7 @@ title: Testing Strategy
 description: The PHPUnit suites, how Laravel compatibility is checked, the runtime-dependency guard, how the coverage badge is produced, how to verify tests by mutation, and how foreign keys are enforced in feature tests.
 resource: phpunit.xml
 tags: [testing, phpunit, compatibility, coverage, mutation, transactions]
-timestamp: 2026-10-24T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # Testing Strategy
@@ -26,6 +26,12 @@ Run the suite with the project's configured test command:
 ```bash
 ./vendor/bin/phpunit
 ```
+
+When PHP has no coverage driver (no Xdebug or PCOV), this command runs no
+tests. It prints "No code coverage driver available" and "No tests executed!"
+and exits with status 1. The cause is that `phpunit.xml` asks for coverage
+reports. In that case, run `./vendor/bin/phpunit --no-coverage`. It runs every
+test without coverage.
 
 Because this is a package rather than an application, feature tests boot a
 minimal Laravel through `orchestra/testbench` rather than a full application
@@ -181,6 +187,10 @@ or a query listener instead.
   returns early when `foreign_key_constraints` is absent from the connection
   array; `laravel/framework`'s `config/database.php` defaults it to `true` and
   `orchestra/testbench-core`'s `LoadConfiguration` defaults it to `false`.
+- Verified 2026-12-04 by execution on PHP 8.6.0 with no coverage driver —
+  `./vendor/bin/phpunit` printed "No tests executed!" with PHPUnit 12.5.43
+  (unchanged `staging`) and 12.5.45; with 12.5.45 it exited 1.
+  `--no-coverage` reported `OK (312 tests, 1008 assertions)`.
 - Verified 2026-09-04 against git HEAD — suite names, directories, and the
   `<source><include>./src</include></source>` block read from `phpunit.xml`.
 - Verified 2026-10-24 against git history — `.github/workflows/tests.yaml` was
