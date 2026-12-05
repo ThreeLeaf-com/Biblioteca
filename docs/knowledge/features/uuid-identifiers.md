@@ -4,7 +4,7 @@ title: UUID Identifiers
 description: The package's UUID primary-key scheme, including the deterministic X.500 keys the core models derive from their own content.
 resource: src/Utils/UuidUtil.php
 tags: [feature, uuid, identifiers]
-timestamp: 2026-10-24T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # UUID Identifiers
@@ -130,6 +130,8 @@ See [Domain Model](/data/models/domain-model.md).
   accessors and their distinguished-name formats read from `src/Models/Author.php:69`,
   `Publisher.php:70`, `Series.php:77`, `Book.php:125`, `Chapter.php:84`,
   `Paragraph.php:73`, `Sentence.php:65`.
+- Verified 2026-12-04 against the resolved dependency — `HasUuids::newUniqueId()`
+  in laravel/framework 13.45.0 still returns `(string) Str::uuid7()`.
 - Verified 2026-09-04 against the resolved dependency — `HasUuids::newUniqueId()`
   in laravel/framework 13.26.1 returns `(string) Str::uuid7()`, so the
   framework-generated keys are time-ordered rather than random.
