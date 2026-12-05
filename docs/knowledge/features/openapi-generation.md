@@ -4,7 +4,7 @@ title: OpenAPI Generation
 description: How target/api-docs.json is produced from source attributes, why attributes rather than docblock annotations, and when it runs.
 resource: util/generate-open-api.php
 tags: [feature, openapi, swagger, composer, attributes]
-timestamp: 2026-11-07T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # OpenAPI Generation
@@ -169,6 +169,8 @@ coupling, because an unread docblock is inert by definition.
   `doctrine/annotations` installed: 28 paths, 42 schemas. After the
   `AnnotationController` path correction the document has 27 paths and 42
   schemas.
+- Verified 2026-12-04 against swagger-php 7.12.0 — `OpenApi\Utils\SourceFinder`
+  still resolves and the generated document has 27 paths and 42 schemas.
 - Verified 2026-11-07 against swagger-php 7.3.0 — `OpenApi\SourceFinder` no
   longer exists; `OpenApi\Utils\SourceFinder` exists in 6.18.0 and 7.x, so the
   generator and `OpenApiDocumentTest` import it from `Utils`. The document still
