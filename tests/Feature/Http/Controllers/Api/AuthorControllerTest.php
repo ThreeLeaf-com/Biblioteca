@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
 use ThreeLeaf\Biblioteca\Models\Author;
+use ThreeLeaf\Biblioteca\Models\Book;
 use PHPUnit\Framework\Attributes\Test;
 
 /** Test {@link AuthorController}. */
@@ -81,6 +82,23 @@ class AuthorControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJson($expectedData);
+    }
+
+    /**
+     * {@link AuthorController::show()} lists the IDs of the author's books.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function showAuthorWithBooks(): void
+    {
+        $author = Author::factory()->create();
+        $book = Book::factory()->for($author)->create();
+        Book::factory()->create();
+
+        $response = $this->getJson(route('authors.show', $author));
+
+        $response->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.books', [$book->book_id]);
     }
 
     /**
