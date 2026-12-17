@@ -4,8 +4,10 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
+use ThreeLeaf\Biblioteca\Http\Controllers\Api\ChapterController;
 use ThreeLeaf\Biblioteca\Http\Resources\ChapterResource;
 use ThreeLeaf\Biblioteca\Models\Book;
 use ThreeLeaf\Biblioteca\Models\Chapter;
@@ -199,6 +201,50 @@ class ChapterControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJsonPath('data.title', 'Retitled');
+    }
+
+    /**
+     * {@link ChapterController::update()} accepts the chapter's own number on a resource route, where the
+     * parameter is named <code>chapter</code>, and still rejects the number of a different chapter.
+     * @see {@link ChapterRequest::rules()}
+     */
+    #[Test]
+    public function updateChapterOnResourceRoute(): void
+    {
+        Route::apiResource('resource/chapters', ChapterController::class);
+        $existing = Chapter::factory()->create(['chapter_number' => 1]);
+        $chapter = Chapter::factory()->create(['book_id' => $existing->book_id, 'chapter_number' => 2]);
+
+        $this->putJson("resource/chapters/$chapter->chapter_id", [
+            'book_id' => $chapter->book_id,
+            'chapter_number' => 2,
+            'title' => 'New Title',
+        ])
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.title', 'New Title');
+        $this->putJson("resource/chapters/$chapter->chapter_id", [
+            'book_id' => $chapter->book_id,
+            'chapter_number' => 1,
+        ])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['chapter_number']);
+    }
+
+    /**
+     * {@link ChapterController::update()} answers 422 on a resource route when the chapter moves to a book
+     * that already uses its stored number.
+     * @see {@link ChapterRequest::rules()}
+     */
+    #[Test]
+    public function updateChapterMovedOnResourceRouteToBookWithSameNumberIsRejected(): void
+    {
+        Route::apiResource('resource/chapters', ChapterController::class);
+        $target = Chapter::factory()->create(['chapter_number' => 3]);
+        $chapter = Chapter::factory()->create(['chapter_number' => 3]);
+
+        $this->putJson("resource/chapters/$chapter->chapter_id", ['book_id' => $target->book_id])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['book_id']);
     }
 
     /**
