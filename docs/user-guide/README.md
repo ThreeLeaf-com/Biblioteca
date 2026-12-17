@@ -458,13 +458,6 @@ punctuation followed by whitespace and a capital letter, so `Dr. Smith` splits
 and non-Latin scripts do not split at all. Create `Sentence` rows directly if
 you need different behaviour.
 
-**Updating an author fails as a duplicate of itself.** `AuthorRequest`'s unique
-rule tries to exempt the row being edited, but reads a route parameter named
-`author` when the route declares `author_id`, so the exemption never applies.
-This is a defect in the package. Until it is fixed, change the name on update or
-write the author through Eloquent rather than the API. See
-[Input Validation](../knowledge/security/input-validation.md).
-
 **A `genres` route rejects your parameter name.** The `genres` show, update, and
 destroy routes bind `{tag_id}` rather than `{genre_id}`. The value is still the
 genre id.

@@ -2,6 +2,7 @@
 
 namespace ThreeLeaf\Biblioteca\Http\Requests\Concerns;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -38,7 +39,8 @@ trait ReadsUuidInput
      *
      * The value is used as the id to ignore in a unique rule, or to look up the stored record. The form
      * request is resolved before the controller's <code>findOrFail()</code>, so the value is not checked
-     * yet. A value that is not a UUID would fail the query on a database with a native UUID type.
+     * yet. A value that is not a UUID would fail the query on a database with a native UUID type. When the
+     * host application binds the parameter to a model, the key of that model is used.
      *
      * @param string $name The route parameter name.
      *
@@ -47,6 +49,10 @@ trait ReadsUuidInput
     protected function uuidRouteParameter(string $name): ?string
     {
         $value = $this->route($name);
+
+        if ($value instanceof Model) {
+            $value = $value->getKey();
+        }
 
         return is_string($value) && Str::isUuid($value) ? $value : null;
     }
