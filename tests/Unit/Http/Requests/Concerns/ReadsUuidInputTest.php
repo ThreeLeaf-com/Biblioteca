@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ThreeLeaf\Biblioteca\Http\Requests\Concerns\ReadsUuidInput;
+use ThreeLeaf\Biblioteca\Models\Author;
 
 /** Test {@link ReadsUuidInput}. */
 class ReadsUuidInputTest extends TestCase
@@ -73,11 +74,23 @@ class ReadsUuidInputTest extends TestCase
         $this->assertNull($this->makeRequest([])->readRouteParameter('book_id'));
     }
 
+    /** {@link ReadsUuidInput::uuidRouteParameter()} returns the key of a model bound to the route. */
+    #[Test]
+    public function uuidRouteParameterReturnsKeyOfBoundModel(): void
+    {
+        $author = new Author();
+        $author->author_id = self::UUID;
+
+        $request = $this->makeRequest([], ['author' => $author]);
+
+        $this->assertSame(self::UUID, $request->readRouteParameter('author'));
+    }
+
     /**
      * Make a form request that uses the trait and exposes its methods.
      *
      * @param array<string, mixed>       $input       The request input.
-     * @param array<string, string>|null $routeParams The route parameters, or null for a request with no route.
+     * @param array<string, mixed>|null  $routeParams The route parameters, or null for a request with no route.
      *
      * @return FormRequest A request with <code>readInput()</code> and <code>readRouteParameter()</code>.
      */
