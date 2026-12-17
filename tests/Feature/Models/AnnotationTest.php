@@ -181,6 +181,10 @@ class AnnotationTest extends TestCase
 
         $this->assertEquals($author->first_name, $bookAuthor->first_name);
 
+        $booksByAuthor = Author::find($author->author_id)->books;
+
+        $this->assertSame([$book->title], $booksByAuthor->pluck('title')->all());
+
         $chapter = Chapter::create([
             'book_id' => $book->book_id,
             'chapter_number' => fake()->randomNumber(2),
