@@ -106,7 +106,11 @@ class BookRequest extends FormRequest
                 Rule::unique(Book::TABLE_NAME)
                     ->where('author_id', $this->uuidInput('author_id'))
                     ->where('publisher_id', $this->uuidInput('publisher_id'))
-                    ->ignore($this->uuidRouteParameter('book_id'), 'book_id'),
+                    /* The package routes name the parameter book_id; Route::apiResource() names it book. */
+                    ->ignore(
+                        $this->uuidRouteParameter('book_id') ?? $this->uuidRouteParameter('book'),
+                        'book_id'
+                    ),
             ],
             'author_id' => ['bail', 'required', 'uuid', 'exists:' . Author::TABLE_NAME . ',author_id'],
             'publisher_id' => ['bail', 'required', 'uuid', 'exists:' . Publisher::TABLE_NAME . ',publisher_id'],

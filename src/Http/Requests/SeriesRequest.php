@@ -83,7 +83,11 @@ class SeriesRequest extends FormRequest
                 'max:255',
                 Rule::unique(Series::TABLE_NAME)
                     ->where('author_id', $this->uuidInput('author_id'))
-                    ->ignore($this->uuidRouteParameter('series_id'), 'series_id'),
+                    /* The package routes name the parameter series_id; Route::apiResource() names it series. */
+                    ->ignore(
+                        $this->uuidRouteParameter('series_id') ?? $this->uuidRouteParameter('series'),
+                        'series_id'
+                    ),
             ],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
