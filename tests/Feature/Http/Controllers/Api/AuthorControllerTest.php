@@ -4,8 +4,10 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
+use ThreeLeaf\Biblioteca\Http\Controllers\Api\AuthorController;
 use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
 use ThreeLeaf\Biblioteca\Models\Author;
 use PHPUnit\Framework\Attributes\Test;
@@ -108,6 +110,144 @@ class AuthorControllerTest extends TestCase
         $response->assertJson($expectedData);
 
         $this->assertDatabaseHas(Author::TABLE_NAME, $updatedData);
+    }
+
+    /**
+     * {@link AuthorController::update()} accepts a request that keeps the author's own name.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function updateAuthorKeepingOwnName(): void
+    {
+        $author = Author::factory()->create();
+
+        $response = $this->putJson(route('authors.update', $author), [
+            'first_name' => $author->first_name,
+            'last_name' => $author->last_name,
+            'biography' => 'A new biography.',
+        ]);
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+        $this->assertDatabaseHas(Author::TABLE_NAME, [
+            'author_id' => $author->author_id,
+            'biography' => 'A new biography.',
+        ]);
+    }
+
+    /**
+     * {@link AuthorController::update()} rejects the name of a different author.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function updateAuthorToNameOfAnotherAuthorIsRejected(): void
+    {
+        $existing = Author::factory()->create(['first_name' => 'Ana', 'last_name' => 'Silva']);
+        $author = Author::factory()->create(['first_name' => 'Ana', 'last_name' => 'Costa']);
+
+        $response = $this->putJson(route('authors.update', $author), [
+            'first_name' => $existing->first_name,
+            'last_name' => $existing->last_name,
+        ]);
+
+        $response->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors([
+                'last_name' => 'An author with this first name and last name combination already exists.',
+            ]);
+        $this->assertDatabaseHas(Author::TABLE_NAME, [
+            'author_id' => $author->author_id,
+            'last_name' => 'Costa',
+        ]);
+    }
+
+    /**
+     * {@link AuthorController::update()} compares both names: a shared last name is not a duplicate.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function updateAuthorToLastNameOfAnotherAuthor(): void
+    {
+        Author::factory()->create(['first_name' => 'Ana', 'last_name' => 'Silva']);
+        $author = Author::factory()->create(['first_name' => 'Rui', 'last_name' => 'Costa']);
+
+        $response = $this->putJson(route('authors.update', $author), [
+            'first_name' => 'Rui',
+            'last_name' => 'Silva',
+        ]);
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+    }
+
+    /**
+     * {@link AuthorController::update()} accepts the author's own name on a resource route, where the
+     * parameter is named <code>author</code>.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function updateAuthorKeepingOwnNameOnResourceRoute(): void
+    {
+        Route::apiResource('resource/authors', AuthorController::class);
+        $author = Author::factory()->create();
+
+        $response = $this->putJson("resource/authors/$author->author_id", [
+            'first_name' => $author->first_name,
+            'last_name' => $author->last_name,
+        ]);
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+    }
+
+    /**
+     * {@link AuthorController::store()} rejects the name of an existing author.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function storeDuplicateAuthorIsRejected(): void
+    {
+        $existing = Author::factory()->create();
+
+        $response = $this->postJson(route('authors.store'), [
+            'first_name' => $existing->first_name,
+            'last_name' => $existing->last_name,
+        ]);
+
+        $response->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['last_name']);
+        $this->assertDatabaseCount(Author::TABLE_NAME, 1);
+    }
+
+    /**
+     * {@link AuthorController::store()} stores a first name with quotes and backslashes as plain text.
+     * The value must not add a column to the unique rule's scope.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function storeAuthorWithQuotesAndBackslashesInFirstName(): void
+    {
+        $data = ['first_name' => '\\",nope.zzz,"1', 'last_name' => 'Silva'];
+
+        $this->postJson(route('authors.store'), $data)->assertStatus(HttpCodes::HTTP_CREATED);
+
+        $this->assertDatabaseHas(Author::TABLE_NAME, $data);
+
+        $this->postJson(route('authors.store'), $data)
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['last_name']);
+    }
+
+    /**
+     * {@link AuthorController::store()} answers 422 when the first name is not a string.
+     * @see {@link AuthorRequest::rules()}
+     */
+    #[Test]
+    public function storeAuthorWithArrayFirstNameIsRejected(): void
+    {
+        $response = $this->postJson(route('authors.store'), [
+            'first_name' => [['Ana', 'Rui']],
+            'last_name' => 'Silva',
+        ]);
+
+        $response->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['first_name']);
     }
 
     /**

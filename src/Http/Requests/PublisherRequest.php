@@ -5,6 +5,7 @@ namespace ThreeLeaf\Biblioteca\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use ThreeLeaf\Biblioteca\Http\Requests\Concerns\ReadsUuidInput;
 use ThreeLeaf\Biblioteca\Models\Publisher;
 
 /**
@@ -38,6 +39,8 @@ use ThreeLeaf\Biblioteca\Models\Publisher;
 )]
 class PublisherRequest extends FormRequest
 {
+    use ReadsUuidInput;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -60,8 +63,9 @@ class PublisherRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
+                /* The package routes name the parameter publisher_id; Route::apiResource() names it publisher. */
                 Rule::unique(Publisher::TABLE_NAME)->ignore(
-                    $this->route('publisher')?->publisher_id,
+                    $this->uuidRouteParameter('publisher_id') ?? $this->uuidRouteParameter('publisher'),
                     'publisher_id'
                 ),
             ],

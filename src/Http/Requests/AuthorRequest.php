@@ -2,9 +2,11 @@
 
 namespace ThreeLeaf\Biblioteca\Http\Requests;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use ThreeLeaf\Biblioteca\Http\Requests\Concerns\ReadsUuidInput;
 use ThreeLeaf\Biblioteca\Models\Author;
 
 /**
@@ -46,6 +48,8 @@ use ThreeLeaf\Biblioteca\Models\Author;
 )]
 class AuthorRequest extends FormRequest
 {
+    use ReadsUuidInput;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -63,6 +67,8 @@ class AuthorRequest extends FormRequest
      */
     public function rules(): array
     {
+        $firstName = $this->input('first_name');
+
         return [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => [
@@ -70,8 +76,14 @@ class AuthorRequest extends FormRequest
                 'string',
                 'max:255',
                 Rule::unique(Author::TABLE_NAME)
-                    ->where('first_name', $this->input('first_name'))
-                    ->ignore($this->route('author')?->author_id, 'author_id'),
+                    /* A closure binds the value as it is. Laravel can write a plain where() value into a rule
+                       string and parse it back, which changes the meaning of quotes and backslashes. */
+                    ->where(fn (Builder $query) => $query->where('first_name', is_string($firstName) ? $firstName : null))
+                    /* The package routes name the parameter author_id; Route::apiResource() names it author. */
+                    ->ignore(
+                        $this->uuidRouteParameter('author_id') ?? $this->uuidRouteParameter('author'),
+                        'author_id'
+                    ),
             ],
             'biography' => ['nullable', 'string'],
             'author_image_url' => ['nullable', 'url', 'max:255'],
