@@ -347,23 +347,24 @@ return new class extends Migration {
     /** Reverse the migrations. */
     public function down(): void
     {
+        /* The exact reverse of the create order, so that each table is dropped before the tables it references. */
         Schema::dropIfExists('b_annotations');
         Schema::dropIfExists('b_series_books');
         Schema::dropIfExists('b_book_genres');
         Schema::dropIfExists('b_book_tags');
         Schema::dropIfExists('b_tags');
         Schema::dropIfExists('b_table_of_contents');
-        Schema::dropIfExists('b_sentences');
-        Schema::dropIfExists('b_publishers');
-        Schema::dropIfExists('b_paragraphs');
+        Schema::dropIfExists('b_notes');
         Schema::dropIfExists('b_indices');
         Schema::dropIfExists('b_genres');
-        Schema::dropIfExists('b_notes');
         Schema::dropIfExists('b_figures');
+        Schema::dropIfExists('b_bibliographies');
+        Schema::dropIfExists('b_sentences');
+        Schema::dropIfExists('b_paragraphs');
         Schema::dropIfExists('b_chapters');
         Schema::dropIfExists('b_books');
-        Schema::dropIfExists('b_bibliographies');
         Schema::dropIfExists('b_series');
+        Schema::dropIfExists('b_publishers');
         Schema::dropIfExists('b_authors');
     }
 };

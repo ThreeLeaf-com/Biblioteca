@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`migrate:rollback` works on MySQL and MariaDB.** `down()` in the migration
+  that creates the tables dropped some tables before the tables that reference
+  them, for example `b_sentences` before `b_notes`. With foreign key checks on,
+  the database rejected the drop and left twelve of the eighteen tables. The
+  tables are now dropped in the exact reverse of the create order. `up()` is
+  unchanged, so an installed schema is not affected.
+  ([#11](https://github.com/ThreeLeaf-com/Biblioteca/issues/11))
+
 ## [3.0.4] - 2026-11-07
 
 ### Fixed
