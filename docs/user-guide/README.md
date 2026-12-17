@@ -77,6 +77,14 @@ your own. See the
 [Database Schema](../knowledge/data/models/database-schema.md) concept for the
 full list.
 
+**3. On SQLite, keep foreign keys on.**
+
+Set `foreign_key_constraints` to `true` on the connection in
+`config/database.php`. Laravel's default configuration does this, but a
+connection array without the key, or `DB_FOREIGN_KEYS=false`, turns enforcement
+off. The [cascading deletes](#deletes-cascade) then do not run, and deleted
+records leave orphans. MySQL, MariaDB, and PostgreSQL need no setting.
+
 ## Working with the models
 
 The models are ordinary Eloquent models in the `ThreeLeaf\Biblioteca\Models`

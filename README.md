@@ -64,6 +64,18 @@ The Biblioteca Model library includes the following data models:
    php artisan migrate
    ```
 
+**SQLite:** keep `foreign_key_constraints` set to `true` on the connection in `config/database.php`:
+
+```php
+'sqlite' => [
+    'driver' => 'sqlite',
+    // ...
+    'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+],
+```
+
+The package relies on the database to apply `ON DELETE CASCADE` and `ON DELETE SET NULL`. SQLite enforces foreign keys only when this setting is on. If the key is `false` or missing, deleting an author or a book gives no error but leaves its chapters, paragraphs, and sentences in the database. Laravel's default configuration sets the key to `true`; check it if you wrote the connection yourself or set `DB_FOREIGN_KEYS`. MySQL, MariaDB, and PostgreSQL need no setting.
+
 ## Usage
 
 After installation and configuration, you can use the models provided by the Biblioteca library to manage written materials. Below are some examples of how you can use these models in your application.
