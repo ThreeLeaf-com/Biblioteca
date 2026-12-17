@@ -4,8 +4,10 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
+use ThreeLeaf\Biblioteca\Http\Controllers\Api\SeriesController;
 use ThreeLeaf\Biblioteca\Http\Requests\SeriesRequest;
 use ThreeLeaf\Biblioteca\Http\Resources\SeriesResource;
 use ThreeLeaf\Biblioteca\Models\Author;
@@ -319,6 +321,33 @@ class SeriesControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJsonPath('data.subtitle', 'New Subtitle');
+    }
+
+    /**
+     * {@link SeriesController::update()} accepts the series' own key on a resource route, where the parameter
+     * is named <code>series</code>, and still rejects the key of a different series.
+     * @see {@link SeriesRequest::rules()}
+     */
+    #[Test]
+    public function updateSeriesOnResourceRoute(): void
+    {
+        Route::apiResource('resource/series', SeriesController::class);
+        $existing = Series::factory()->create(['title' => 'First Title']);
+        $series = Series::factory()->create(['title' => 'Second Title', 'author_id' => $existing->author_id]);
+
+        $this->putJson("resource/series/$series->series_id", [
+            'title' => 'Second Title',
+            'subtitle' => 'New',
+            'author_id' => $series->author_id,
+        ])
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.subtitle', 'New');
+        $this->putJson("resource/series/$series->series_id", [
+            'title' => 'First Title',
+            'author_id' => $series->author_id,
+        ])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['title']);
     }
 
     /**

@@ -5,8 +5,10 @@ namespace Tests\Feature\Http\Controllers\Api;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
+use ThreeLeaf\Biblioteca\Http\Controllers\Api\BookController;
 use ThreeLeaf\Biblioteca\Http\Resources\BookResource;
 use ThreeLeaf\Biblioteca\Models\Author;
 use ThreeLeaf\Biblioteca\Models\Book;
@@ -477,6 +479,31 @@ class BookControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJsonPath('data.edition', 'Second');
+    }
+
+    /**
+     * {@link BookController::update()} accepts the book's own key on a resource route, where the parameter
+     * is named <code>book</code>, and still rejects the key of a different book.
+     * @see {@link BookRequest::rules()}
+     */
+    #[Test]
+    public function updateBookOnResourceRoute(): void
+    {
+        Route::apiResource('resource/books', BookController::class);
+        $existing = Book::factory()->create(['title' => 'First Title']);
+        $book = Book::factory()->create([
+            'title' => 'Second Title',
+            'author_id' => $existing->author_id,
+            'publisher_id' => $existing->publisher_id,
+        ]);
+        $key = ['author_id' => $book->author_id, 'publisher_id' => $book->publisher_id];
+
+        $this->putJson("resource/books/$book->book_id", ['title' => 'Second Title', 'edition' => 'Third', ...$key])
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.edition', 'Third');
+        $this->putJson("resource/books/$book->book_id", ['title' => 'First Title', ...$key])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['title']);
     }
 
     /**
