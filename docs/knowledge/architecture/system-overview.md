@@ -87,9 +87,15 @@ on 2026-12-31.
 
 `config.platform.php` is `8.5.14`, so Composer resolves `composer.lock` for a
 patched release on every machine. Composer ignores this setting when the
-package is a dependency, so it has no effect on a host application. The locked
-Symfony 8 packages need PHP 8.4.1 or later. To develop on PHP 8.3, resolve the
-dependencies again for that version.
+package is a dependency, so it has no effect on a host application.
+
+In this repository, Composer checks the platform value and not the PHP that
+runs. `composer install` therefore does not refuse an unpatched local PHP. Run
+`php -v` to check your version.
+
+The locked Symfony 8 packages need PHP 8.4.1 or later. To develop on PHP 8.3,
+run `composer config platform.php 8.3.38`, and then run `composer update`. Do
+not commit the changes that these commands make.
 
 It also requires two packages that `illuminate/support` only suggests:
 `symfony/uid` at `^7.2 || ^8.0`, because `UuidUtil` imports

@@ -60,12 +60,14 @@ versions Laravel 12 and Laravel 13 require.
 
 The same test checks the PHP constraint with the releases on each side of every
 minor version's security floor, and checks that `config.platform.php` and
-`composer.lock` agree with it. When you raise a floor, change `composer.json`,
-run `composer update --lock`, and update the versions in the test. The suite
+`composer.lock` agree with it. When you raise a floor, change the constraint in
+`composer.json`, and change `config.platform.php` if it is below the new floor.
+Then run `composer update --lock` and update the versions in the test. The suite
 runs on the PHP that is installed, not on `config.platform.php`.
 
-The guard covers those two packages only. The HTTP layer — controllers, requests,
-and resources — also imports `Illuminate\Http`, `Illuminate\Foundation`,
+The package guard covers `symfony/uid` and `ramsey/uuid` only. The HTTP layer —
+controllers, requests, and resources — also imports `Illuminate\Http`,
+`Illuminate\Foundation`,
 `Illuminate\Routing`, `Illuminate\Validation`, and `symfony/http-foundation`.
 `require` does not declare those packages, so the HTTP layer works only in a
 host that installs `laravel/framework`. The models, repositories, and

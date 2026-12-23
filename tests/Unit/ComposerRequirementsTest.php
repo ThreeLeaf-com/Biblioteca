@@ -106,8 +106,11 @@ class ComposerRequirementsTest extends TestCase
     public static function phpReleases(): array
     {
         return [
-            'last 8.2 release line, end of life' => ['8.2.37', false],
+            'last 7.4 release' => ['7.4.33', false],
+            'first 8.2 release' => ['8.2.0', false],
+            '8.2 security release of the same date' => ['8.2.37', false],
             'later 8.2 release' => ['8.2.99', false],
+            'first 8.3 release' => ['8.3.0', false],
             '8.3 below the floor' => ['8.3.37', false],
             '8.3 floor' => ['8.3.38', true],
             '8.3 above the floor' => ['8.3.99', true],

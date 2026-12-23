@@ -38,7 +38,7 @@ The Biblioteca Model library includes the following data models:
 
 ## Requirements
 
-- **PHP**: `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1`. These are the releases of 2026-12-17 or later, which contain [security fixes](https://www.php.net/archive/2026.php#2026-12-17-1). Composer refuses an older release and PHP 8.2.
+- **PHP**: `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1`. These are the releases of 2026-12-17 or later, which contain [security fixes](https://www.php.net/archive/2026.php#2026-12-17-1). On an older PHP release or PHP 8.2, Composer does not install this version. It can select an older version of the package instead.
 - **Laravel**: ^12.0 || ^13.0
 
 ## Installation
