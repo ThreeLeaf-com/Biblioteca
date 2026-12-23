@@ -4,7 +4,7 @@ title: Input Validation
 description: How Laravel form requests constrain incoming data, and the limits of that protection.
 resource: src/Http/Requests
 tags: [security, validation, laravel]
-timestamp: 2026-11-07T19:30:00Z
+timestamp: 2026-12-17T22:00:00Z
 ---
 
 # Input Validation
@@ -48,19 +48,21 @@ constraint appear:
   write that would otherwise fail at the database constraint. The `uuid` rule
   runs first, with `bail`, so a non-string value (an array, for example) is a
   422 and never reaches the `exists` query, which would fail with a 500.
-- **Uniqueness** — each composite unique key in the migration has a matching
-  `Rule::unique()->where(...)->ignore(...)` rule, so a duplicate is a 422 and
-  not a database error:
+- **Uniqueness** — each unique key below has a matching
+  `Rule::unique()->ignore(...)` rule, with a `where(...)` scope when the key is
+  composite, so a duplicate is a 422 and not a database error:
 
-  | Request          | Unique key                             | Error on         | Ignores route parameter |
-  | ---------------- | -------------------------------------- | ---------------- | ----------------------- |
-  | `AuthorRequest`  | `first_name` + `last_name`             | `last_name`      | see the warning below   |
-  | `BookRequest`    | `title` + `author_id` + `publisher_id` | `title`          | `book_id`               |
-  | `SeriesRequest`  | `title` + `author_id`                  | `title`          | `series_id`             |
-  | `ChapterRequest` | `book_id` + `chapter_number`           | `chapter_number` | `chapter_id`            |
+  | Request            | Unique key                             | Error on         | Ignores route parameter         |
+  | ------------------ | -------------------------------------- | ---------------- | ------------------------------- |
+  | `AuthorRequest`    | `first_name` + `last_name`             | `last_name`      | `author_id` or `author`         |
+  | `PublisherRequest` | `name`                                 | `name`           | `publisher_id` or `publisher`   |
+  | `BookRequest`      | `title` + `author_id` + `publisher_id` | `title`          | `book_id` or `book`             |
+  | `SeriesRequest`    | `title` + `author_id`                  | `title`          | `series_id` or `series`         |
+  | `ChapterRequest`   | `book_id` + `chapter_number`           | `chapter_number` | `chapter_id` or `chapter`       |
 
-  Each request also sets a custom `.unique` message that names the whole key,
-  for example "A book with this title, author and publisher already exists."
+  Each request with a composite key also sets a custom `.unique` message that
+  names the whole key, for example "A book with this title, author and publisher
+  already exists."
 
   The scope values come from other inputs, and the unique rule is built before
   those inputs are validated. Laravel writes each scope value into a rule string
@@ -72,11 +74,21 @@ constraint appear:
   else becomes null, and the request fails on that input's own `uuid` rule. The
   same trait reads the id to ignore from the route parameter, and passes it only
   when it is a UUID. The controllers take the key as a plain string route
-  parameter and call `findOrFail()` themselves, so `ignore()` must read
-  `$this->route('<entity>_id')`, not a model binding. The route parameter names
-  in `routes/api.php` are therefore part of the contract: a host application
-  that registers `{book}` instead of `{book_id}` loses the ignore, and an update
-  that keeps its own key fails as a duplicate of itself.
+  parameter and call `findOrFail()` themselves, so `ignore()` reads
+  the route parameter and does not depend on a model binding. The
+  package routes name that parameter `<entity>_id`, and `Route::apiResource()`
+  names it `<entity>` (`{author}`, `{book}`, `{series}`). Every request in the
+  table reads both names, as a plain string or as a bound model. A bound model
+  needs the host application's own controller: the package controllers look up
+  the plain key themselves, so a bound model does not work with them. These names are part of
+  the contract: a host application that registers any other name loses the
+  ignore, and an update that keeps its own key fails as a duplicate of itself.
+
+  `AuthorRequest` scopes its rule on `first_name`, which is
+  free text and has no format to check, so it passes the scope as a closure. A
+  closure binds the value in the query and never writes it into a rule string.
+  A `first_name` that is not a string becomes null, and the request fails on
+  that input's own `string` rule.
 
   On `chapters.store`, a request without `chapter_number` skips the rule, and
   `ChapterService` assigns one more than the book's highest number (1 for a
@@ -93,15 +105,6 @@ constraint appear:
   the index. The same race applies to `ChapterService` auto-numbering. A host
   application that needs a clean response in that window can render
   `Illuminate\Database\UniqueConstraintViolationException` as a 409.
-
-> **The update-safe half of the `AuthorRequest` unique rule does not work.** `AuthorRequest`
-> writes `->ignore($this->route('author')?->author_id, 'author_id')`, but the
-> route parameter is `author_id`, not `author`, and `AuthorController::update()`
-> takes a `string $author_id` and calls `findOrFail()` itself — there is no
-> route-model binding named `author`. `$this->route('author')` is therefore
-> `null`, and `ignore(null)` ignores nothing. Re-submitting an author's own name
-> on `PUT authors/{author_id}` fails validation as a duplicate of itself. This
-> is a live defect in the package, not a documentation simplification.
 
 Table names come from the model `TABLE_NAME` constants rather than string
 literals, so a rule cannot drift away from the schema.
@@ -285,13 +288,20 @@ Nor does validation cover:
   answers 422; a scope value with quotes and backslashes answers 422; moving a
   chapter to a book that already uses its number answers 422 on `book_id`
   (feature tests in `tests/Feature/Http/Controllers/Api/`).
-- Verified 2026-09-04 against git HEAD — `AuthorRequest::rules()` uses
-  `Rule::unique(Author::TABLE_NAME)->where('first_name', ...)->ignore(...)`.
+- Verified 2026-12-17 by execution — an update that keeps the author's or
+  publisher's own name answers 200 on the package routes and on
+  `Route::apiResource()` routes; the name of a different author or publisher
+  answers 422; an array `first_name` answers 422; a `first_name` with quotes and
+  backslashes is stored as plain text.
 - Verified 2026-09-04 against git HEAD — `Book` declares `protected $fillable`;
   `BookTag` and `BookGenre` declare none.
-- Verified 2026-09-04 against git HEAD — `routes/api.php` declares
-  `authors/{author_id}` and `AuthorController::update()` takes
-  `string $author_id`, so `$this->route('author')` in `AuthorRequest` is `null`.
+- Verified 2026-12-17 by execution — on `Route::apiResource()` routes, an update
+  that keeps the key of its own book, series or chapter answers 200, the key of a
+  different one answers 422, and moving a chapter to a book that already uses its
+  number answers 422 on `book_id`.
+- Verified 2026-12-17 against git HEAD — `routes/api.php` declares
+  `authors/{author_id}` and `publishers/{publisher_id}`, and both `update()`
+  methods take the key as a plain string.
 - Verified 2026-09-04 against git HEAD — no `max:` rule appears on any `content`,
   `biography`, `summary`, `suggested_citation`, or `description` field in
   `src/Http/Requests/`.

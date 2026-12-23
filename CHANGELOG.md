@@ -26,6 +26,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unchanged, so an installed schema is not affected. If an earlier rollback
   stopped part-way, run `migrate:rollback` again after the upgrade.
   ([#11](https://github.com/ThreeLeaf-com/Biblioteca/issues/11))
+- **An update that keeps an author's or publisher's own name is accepted.**
+  `AuthorRequest` and `PublisherRequest` read the route parameters `author` and
+  `publisher`, but the package routes name them `author_id` and `publisher_id`.
+  The unique rule therefore ignored no record, and the `PUT` answered 422 as a
+  duplicate of itself. On a `Route::apiResource()` route, where the parameter is
+  a plain string, the same code answered 500. Both requests now accept either
+  parameter name, as a string or as a bound model. The name of a different
+  author or publisher is still a 422.
+  ([#9](https://github.com/ThreeLeaf-com/Biblioteca/issues/9))
+- **Book, series and chapter updates work on `Route::apiResource()` routes.**
+  `BookRequest`, `SeriesRequest` and `ChapterRequest` read only the parameter
+  names of the package routes, such as `book_id`. On a resource route, where the
+  name is `book`, an update that kept its own key answered 422 as a duplicate of
+  itself. Moving a chapter to a book that already uses its number answered 500
+  there, and is now a 422 on `book_id`. The package routes are not affected.
+  ([#9](https://github.com/ThreeLeaf-com/Biblioteca/issues/9))
+- **An author `first_name` is never parsed as part of the unique rule.** An
+  array value is now a 422, not a 500. A string with quotes and backslashes is
+  compared as plain text, so on Laravel versions that write the scope value into
+  a rule string it can no longer add a column to the rule's query.
+  ([#9](https://github.com/ThreeLeaf-com/Biblioteca/issues/9))
 
 ## [3.0.4] - 2026-11-07
 

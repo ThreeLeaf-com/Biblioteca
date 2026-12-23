@@ -398,6 +398,12 @@ use ThreeLeaf\Biblioteca\Http\Controllers\Api\AuthorController;
 Route::apiResource('authors', AuthorController::class);
 ```
 
+Name the route parameter `<entity>_id` (as the example file does) or `<entity>`
+(as `Route::apiResource()` does), for example `{author_id}` or `{author}`. With
+any other name, an update that keeps the record's own unique key fails as a
+duplicate of itself. The package controllers need the plain key, not a bound
+model.
+
 ### Option B — include the example file
 
 ```php
@@ -467,13 +473,6 @@ the current maximum, with no lock. Under concurrent creates the
 punctuation followed by whitespace and a capital letter, so `Dr. Smith` splits
 and non-Latin scripts do not split at all. Create `Sentence` rows directly if
 you need different behaviour.
-
-**Updating an author fails as a duplicate of itself.** `AuthorRequest`'s unique
-rule tries to exempt the row being edited, but reads a route parameter named
-`author` when the route declares `author_id`, so the exemption never applies.
-This is a defect in the package. Until it is fixed, change the name on update or
-write the author through Eloquent rather than the API. See
-[Input Validation](../knowledge/security/input-validation.md).
 
 **A `genres` route rejects your parameter name.** The `genres` show, update, and
 destroy routes bind `{tag_id}` rather than `{genre_id}`. The value is still the
