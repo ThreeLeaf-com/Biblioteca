@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the author's books. Host code that worked around the empty relation with its
   own query can use the relation.
   ([#24](https://github.com/ThreeLeaf-com/Biblioteca/issues/24))
+- **`migrate:rollback` works on MySQL and MariaDB.** `down()` in the migration
+  that creates the tables dropped some tables before the tables that reference
+  them, for example `b_sentences` before `b_notes`. With foreign key checks on,
+  the database rejected the drop and left twelve of the eighteen tables. The
+  tables are now dropped in the exact reverse of the create order. `up()` is
+  unchanged, so an installed schema is not affected. If an earlier rollback
+  stopped part-way, run `migrate:rollback` again after the upgrade.
+  ([#11](https://github.com/ThreeLeaf-com/Biblioteca/issues/11))
 
 ## [3.0.4] - 2026-11-07
 
