@@ -4,7 +4,7 @@ title: REST Endpoints
 description: The example API route file, the resource endpoints it declares, and the request and response contracts behind them.
 resource: routes/api.php
 tags: [api, rest, routes, openapi]
-timestamp: 2026-11-07T19:30:00Z
+timestamp: 2026-12-23T00:00:00Z
 ---
 
 # REST Endpoints
