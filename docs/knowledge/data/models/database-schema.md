@@ -1,18 +1,19 @@
 ---
 type: Database Table
 title: Database Schema
-description: The b_-prefixed tables created by the package migration, their keys, unique constraints, and foreign-key cascade behaviour.
+description: The b_-prefixed tables created by the package migrations, their keys, unique constraints, indexes, and foreign-key cascade behaviour.
 resource: database/migrations/2024_10_07_000000_create_bibliotecha_tables.php
 tags: [data, schema, migrations]
-timestamp: 2026-12-17T21:30:00Z
+timestamp: 2026-12-23T10:00:00Z
 ---
 
 # Database Schema
 
 One migration,
 [`2024_10_07_000000_create_bibliotecha_tables.php`](../../../../database/migrations/2024_10_07_000000_create_bibliotecha_tables.php),
-creates every table. It is loaded into the host application by the service
-provider — see [System Overview](/architecture/system-overview.md).
+creates every table. Later migrations in the same directory change those tables.
+The service provider loads all of them into the host application — see
+[System Overview](/architecture/system-overview.md).
 
 ## Naming
 
@@ -113,6 +114,15 @@ a downgrade to 2.x. It is less conservative than `up()`: it rewrites the
 package's aliases whoever wrote them. Rows holding a value the package never
 wrote are left untouched in both directions.
 
+A third migration, `2026_12_23_000000_index_annotation_references.php`, adds the
+index `b_annotations_reference_index` on `(reference_id, reference_type)`. The
+queries behind `$paragraph->annotations` and `$sentence->annotations` filter on
+these two columns, and without the index each one reads the whole table. The
+migration that creates the table does not declare the index, because installed
+hosts do not run that migration again. A fresh install runs all the migrations,
+so every host gets the same schema. `down()` drops the index and does not change
+the rows.
+
 ## Composite primary keys
 
 `b_book_tags`, `b_book_genres`, and `b_series_books` declare
@@ -161,3 +171,7 @@ migration creates several tables, drop them in the reverse of the create order.
 - Verified 2026-12-17 by execution on MariaDB 11.8 and MySQL 8.4 with
   `foreign_key_checks` on — `migrate:rollback` with rows in the author, book,
   sentence, note, and bibliography tables drops all eighteen tables.
+- Verified 2026-12-23 by execution on MariaDB 11.8 and 10.6 — an installed 3.x
+  schema with annotation rows gets the index from `migrate`, `EXPLAIN` shows the
+  index for lazy and eager reads of the relation, and a rollback of one step
+  drops only the index and keeps every row.
