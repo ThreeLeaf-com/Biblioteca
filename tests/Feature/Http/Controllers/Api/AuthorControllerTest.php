@@ -6,9 +6,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\Rules\Unique;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Controllers\Api\AuthorController;
+use ThreeLeaf\Biblioteca\Http\Requests\AuthorRequest;
 use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
 use ThreeLeaf\Biblioteca\Models\Author;
 use ThreeLeaf\Biblioteca\Models\Book;
@@ -274,6 +276,20 @@ class AuthorControllerTest extends TestCase
         $this->postJson(route('authors.store'), $data)
             ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors(['last_name']);
+    }
+
+    /**
+     * {@link AuthorRequest::rules()} keeps the first name out of the rule string, on every Laravel version.
+     * Some versions parse that string back, and a crafted value can then change the query.
+     */
+    #[Test]
+    public function firstNameIsNotWrittenIntoUniqueRuleString(): void
+    {
+        $rules = AuthorRequest::create('/', 'POST', ['first_name' => 'Ana'])->rules();
+        $uniqueRules = array_filter($rules['last_name'], fn ($rule) => $rule instanceof Unique);
+
+        $this->assertCount(1, $uniqueRules);
+        $this->assertStringNotContainsString('first_name', (string) reset($uniqueRules));
     }
 
     /**

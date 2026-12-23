@@ -48,9 +48,9 @@ constraint appear:
   write that would otherwise fail at the database constraint. The `uuid` rule
   runs first, with `bail`, so a non-string value (an array, for example) is a
   422 and never reaches the `exists` query, which would fail with a 500.
-- **Uniqueness** — each composite unique key in the migration has a matching
-  `Rule::unique()->where(...)->ignore(...)` rule, so a duplicate is a 422 and
-  not a database error:
+- **Uniqueness** — each unique key below has a matching
+  `Rule::unique()->ignore(...)` rule, with a `where(...)` scope when the key is
+  composite, so a duplicate is a 422 and not a database error:
 
   | Request            | Unique key                             | Error on         | Ignores route parameter         |
   | ------------------ | -------------------------------------- | ---------------- | ------------------------------- |

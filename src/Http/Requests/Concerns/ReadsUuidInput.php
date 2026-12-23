@@ -7,14 +7,16 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 /**
- * Reads a request input or route parameter as a UUID, for use in a composite unique rule.
+ * Reads a request input or route parameter as a UUID, for use in a unique rule.
  *
  * A <code>Rule::unique()->where()</code> takes its scope values from other inputs, and the rule is built
  * before those inputs are validated. Laravel writes each scope value into a rule string and parses it back,
  * so a crafted value with quotes or backslashes can add a <code>where</code> on a column of the client's
  * choosing, and the query then fails. An array value would turn the <code>where</code> into a
- * <code>whereIn</code>. Every scope column is a UUID, so any value that is not a well-formed UUID is read as
- * null. The request then fails on that input's own <code>uuid</code> rule.
+ * <code>whereIn</code>. {@link uuidInput()} is for scope columns that hold a UUID: any value that is not a
+ * well-formed UUID is read as null, and the request then fails on that input's own <code>uuid</code> rule. A
+ * request with a free-text scope passes it as a closure instead, and a request with a single-column key has no
+ * scope; both use only {@link uuidRouteParameter()}.
  *
  * @mixin FormRequest
  */
