@@ -4,10 +4,12 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
 use ThreeLeaf\Biblioteca\Models\Author;
+use ThreeLeaf\Biblioteca\Models\Book;
 use PHPUnit\Framework\Attributes\Test;
 
 /** Test {@link AuthorController}. */
@@ -39,6 +41,29 @@ class AuthorControllerTest extends TestCase
                 'books' => [],
             ]);
         }
+    }
+
+    /**
+     * {@link AuthorController::index()} lists the IDs of each author's books, and loads them in one query.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function indexAuthorWithBooks(): void
+    {
+        $author = Author::factory()->create();
+        $bookIds = Book::factory()->count(2)->for($author)->create()->pluck('book_id');
+        $otherBook = Book::factory()->create();
+        $authorWithoutBooks = Author::factory()->create();
+        DB::enableQueryLog();
+
+        $response = $this->getJson(route('authors.index'));
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+        $this->assertCount(2, DB::getQueryLog());
+        $booksByAuthor = $response->collect('data')->pluck('books', 'author_id');
+        $this->assertEqualsCanonicalizing($bookIds->all(), $booksByAuthor[$author->author_id]);
+        $this->assertSame([$otherBook->book_id], $booksByAuthor[$otherBook->author_id]);
+        $this->assertSame([], $booksByAuthor[$authorWithoutBooks->author_id]);
     }
 
     /**
@@ -81,6 +106,23 @@ class AuthorControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJson($expectedData);
+    }
+
+    /**
+     * {@link AuthorController::show()} lists the IDs of the author's books.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function showAuthorWithBooks(): void
+    {
+        $author = Author::factory()->create();
+        $book = Book::factory()->for($author)->create();
+        Book::factory()->create();
+
+        $response = $this->getJson(route('authors.show', $author));
+
+        $response->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.books', [$book->book_id]);
     }
 
     /**

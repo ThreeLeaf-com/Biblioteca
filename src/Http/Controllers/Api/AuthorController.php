@@ -39,7 +39,7 @@ class AuthorController extends Controller
     )]
     public function index(): ResourceCollection
     {
-        $authors = Author::all();
+        $authors = Author::with('books:book_id,author_id')->get();
 
         return AuthorResource::collection($authors);
     }

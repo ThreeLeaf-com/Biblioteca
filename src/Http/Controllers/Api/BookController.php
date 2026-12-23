@@ -40,7 +40,7 @@ class BookController extends Controller
     )]
     public function index()
     {
-        $books = Book::with(['author', 'publisher', 'series', 'tags', 'genres'])->get();
+        $books = Book::with(['author.books:book_id,author_id', 'publisher', 'series', 'tags', 'genres'])->get();
 
         return BookResource::collection($books);
     }
