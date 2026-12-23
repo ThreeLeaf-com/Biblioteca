@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
@@ -40,6 +41,26 @@ class AuthorControllerTest extends TestCase
                 'books' => [],
             ]);
         }
+    }
+
+    /**
+     * {@link AuthorController::index()} lists the IDs of each author's books, and loads them in one query.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function indexAuthorWithBooks(): void
+    {
+        $books = Book::factory()->count(3)->create();
+        DB::enableQueryLog();
+
+        $response = $this->getJson(route('authors.index'));
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+        $this->assertCount(2, DB::getQueryLog());
+        $this->assertEqualsCanonicalizing(
+            $books->map(fn (Book $book) => [$book->author_id, [$book->book_id]])->all(),
+            $response->collect('data')->map(fn (array $author) => [$author['author_id'], $author['books']])->all()
+        );
     }
 
     /**
