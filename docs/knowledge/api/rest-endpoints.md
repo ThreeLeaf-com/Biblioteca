@@ -4,7 +4,7 @@ title: REST Endpoints
 description: The example API route file, the resource endpoints it declares, and the request and response contracts behind them.
 resource: routes/api.php
 tags: [api, rest, routes, openapi]
-timestamp: 2026-11-07T19:30:00Z
+timestamp: 2026-12-23T00:00:00Z
 ---
 
 # REST Endpoints
@@ -47,10 +47,12 @@ series and links the books in one transaction. The books get the numbers 1, 2,
 relations. On `series.update`, a non-empty `book_ids` replaces the current
 books; an empty or absent `book_ids` leaves them unchanged.
 
-A `store` or `update` that would duplicate a composite unique key is a 422, not
-a database error: a book with the same `title`, `author_id` and `publisher_id`,
-a series with the same `title` and `author_id` (error on `title`), or a chapter
-with the same `book_id` and `chapter_number` (error on `chapter_number`). An
+A `store` or `update` that would duplicate a unique key is a 422, not a database
+error: an author with the same `first_name` and `last_name` (error on
+`last_name`), a publisher with the same `name`, a book with the same `title`,
+`author_id` and `publisher_id`, a series with the same `title` and `author_id`
+(error on `title`), or a chapter with the same `book_id` and `chapter_number`
+(error on `chapter_number`). An
 `update` that keeps the record's own key is accepted. A `chapters.update` that
 moves a chapter to another book without `chapter_number` keeps the stored
 number, and a clash in the target book is a 422 on `book_id`. See
