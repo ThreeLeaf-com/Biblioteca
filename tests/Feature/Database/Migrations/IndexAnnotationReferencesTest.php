@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Models\Annotation;
 use ThreeLeaf\Biblioteca\Models\Paragraph;
+use ThreeLeaf\Biblioteca\Models\Sentence;
 
 /** Test the migration that indexes the {@link Annotation} reference columns. */
 class IndexAnnotationReferencesTest extends TestCase
@@ -50,15 +51,32 @@ class IndexAnnotationReferencesTest extends TestCase
         );
     }
 
-    /** The query of the annotations relation uses the index. */
+    /** The annotation queries of a paragraph, a sentence and an eager load use the index. */
     #[Test]
-    public function relationReadUsesIndex(): void
+    public function relationReadsUseIndex(): void
     {
-        $relation = Paragraph::factory()->create()->annotations();
+        $sentence = Sentence::factory()->create();
 
-        $plan = DB::select('EXPLAIN QUERY PLAN ' . $relation->toSql(), $relation->getBindings());
+        DB::enableQueryLog();
+        $sentence->paragraph->annotations()->get();
+        $sentence->annotations()->get();
+        Sentence::with('annotations')->get();
+        $queries = array_filter(
+            DB::getQueryLog(),
+            fn (array $query) => str_contains($query['query'], 'from "b_annotations"')
+        );
+        DB::disableQueryLog();
 
-        $this->assertStringContainsString(self::INDEX, implode("\n", array_column($plan, 'detail')));
+        $this->assertCount(3, $queries);
+        foreach ($queries as $query) {
+            $plan = DB::select('EXPLAIN QUERY PLAN ' . $query['query'], $query['bindings']);
+
+            $this->assertStringContainsString(
+                self::INDEX,
+                implode("\n", array_column($plan, 'detail')),
+                $query['query']
+            );
+        }
     }
 
     /**

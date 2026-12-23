@@ -13,8 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `b_annotations_reference_index` on `reference_id` and `reference_type` to
   `b_annotations`. Before, each read of `$paragraph->annotations` or
   `$sentence->annotations` read the whole table. Run the migrations after the
-  upgrade; on a very large table the index takes time to build. No data changes,
-  and a rollback drops only the index.
+  upgrade; on a very large table the index takes time to build. No data changes.
+  To drop only the index again, run `migrate:rollback --step=1` while this is
+  the last migration that ran. Without `--step`, Laravel rolls back the whole
+  last batch, which on a fresh install includes the tables.
   ([#23](https://github.com/ThreeLeaf-com/Biblioteca/issues/23))
 
 ### Fixed

@@ -28,7 +28,7 @@ application developer installs and uses the package.
 - [Domain Model](/data/models/domain-model.md) — the entities and the
   relationships between them.
 - [Database Schema](/data/models/database-schema.md) — the `b_`-prefixed tables,
-  their keys, and their foreign-key cascade behaviour.
+  their keys and indexes, and their foreign-key cascade behaviour.
 
 ## API
 
