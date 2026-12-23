@@ -4,7 +4,7 @@ title: Database Schema
 description: The b_-prefixed tables created by the package migration, their keys, unique constraints, and foreign-key cascade behaviour.
 resource: database/migrations/2024_10_07_000000_create_bibliotecha_tables.php
 tags: [data, schema, migrations]
-timestamp: 2026-09-08T00:00:00Z
+timestamp: 2026-12-17T21:30:00Z
 ---
 
 # Database Schema
@@ -122,16 +122,20 @@ the series. See [Domain Model](/data/models/domain-model.md).
 
 ## Reversibility
 
-`down()` drops all eighteen tables, but **not in reverse dependency order**. At
-least three pairs are inverted: `b_sentences` is dropped before `b_notes`, which
-references it; `b_publishers` before `b_books`; and `b_books` before
-`b_bibliographies`. Rollback still succeeds on SQLite with foreign keys
-enforced: `DROP TABLE` performs an implicit `DELETE FROM`, and every inverted
-pair here is `CASCADE` or `SET NULL`, so the implicit delete satisfies the
-constraint rather than violating it. MySQL, MariaDB, and PostgreSQL reject
-dropping a referenced parent whatever the rows hold, unless
-`FOREIGN_KEY_CHECKS` is off. Verify a rollback on the target engine before
-relying on it.
+`down()` drops all eighteen tables in the exact reverse of the order in which
+`up()` creates them, so each table is dropped before the tables it references.
+MySQL, MariaDB, and PostgreSQL need this order: they reject a drop of a table
+that another table still references, whatever the rows hold. MySQL and MariaDB
+do not roll back schema changes, so a rejected drop leaves the schema with only
+some of its tables.
+
+SQLite does not show a wrong order. `DROP TABLE` there performs an implicit
+`DELETE FROM`, and every foreign key here is `CASCADE` or `SET NULL`, so the
+delete satisfies the constraint.
+[`CreateBibliotecaTablesTest`](../../../../tests/Feature/Database/Migrations/CreateBibliotecaTablesTest.php)
+therefore compares the order of the SQL statements instead of running them. Add a
+new table in a new migration: installed hosts do not run this one again. If a
+migration creates several tables, drop them in the reverse of the create order.
 
 # Citations
 
@@ -154,6 +158,6 @@ relying on it.
 - Verified 2026-09-04 against git HEAD — `BibliotecaConstants::TABLE_PREFIX` is
   `'b_'`, and the migration's `Schema::create` calls pass literal names
   (`'b_authors'`, `'b_books'`, …) rather than the constant.
-- Verified 2026-09-04 against git HEAD — the `down()` drop order lists
-  `b_sentences` before `b_notes`, `b_publishers` before `b_books`, and `b_books`
-  before `b_bibliographies`.
+- Verified 2026-12-17 by execution on MariaDB 11.8 and MySQL 8.4 with
+  `foreign_key_checks` on — `migrate:rollback` with rows in the author, book,
+  sentence, note, and bibliography tables drops all eighteen tables.
