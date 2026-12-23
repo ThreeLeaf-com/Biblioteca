@@ -78,10 +78,11 @@ constraint appear:
   the route parameter and does not depend on a model binding. The
   package routes name that parameter `<entity>_id`, and `Route::apiResource()`
   names it `<entity>` (`{author}`, `{book}`, `{series}`). Every request in the
-  table reads both names, as a plain string or as a bound model. These names are
-  part of the contract: a host application that registers any other name loses
-  the ignore, and an update that keeps its own key fails as a duplicate of
-  itself.
+  table reads both names, as a plain string or as a bound model. A bound model
+  needs the host application's own controller: the package controllers take the
+  key as a string, so they answer 404 for a bound model. These names are part of
+  the contract: a host application that registers any other name loses the
+  ignore, and an update that keeps its own key fails as a duplicate of itself.
 
   `AuthorRequest` scopes its rule on `first_name`, which is
   free text and has no format to check, so it passes the scope as a closure. A
