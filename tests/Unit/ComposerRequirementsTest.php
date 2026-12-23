@@ -16,9 +16,24 @@ use PHPUnit\Framework\TestCase;
  * installs `laravel/framework`, which requires both packages, while a consumer without
  * `laravel/framework` gets "class not found". This test reads the manifest, not the
  * installed vendor tree, so a dev dependency cannot hide a missing runtime requirement.
+ *
+ * It also checks that the PHP constraint admits only releases with the security fixes that
+ * PHP published on 2026-12-17, and that Composer resolves the lock file for such a release.
  */
 class ComposerRequirementsTest extends TestCase
 {
+
+    /**
+     * Read a JSON file from the package root.
+     *
+     * @param string $file The file name, relative to the package root.
+     *
+     * @return array<string, mixed> The decoded document.
+     */
+    private static function readJson(string $file): array
+    {
+        return json_decode(file_get_contents(__DIR__ . '/../../' . $file), true, flags: JSON_THROW_ON_ERROR);
+    }
 
     /**
      * Read the `require` block of the package's `composer.json`.
@@ -27,9 +42,7 @@ class ComposerRequirementsTest extends TestCase
      */
     private static function runtimeRequirements(): array
     {
-        $manifest = json_decode(file_get_contents(__DIR__ . '/../../composer.json'), true, flags: JSON_THROW_ON_ERROR);
-
-        return $manifest['require'] ?? [];
+        return self::readJson('composer.json')['require'] ?? [];
     }
 
     /**
@@ -82,5 +95,70 @@ class ComposerRequirementsTest extends TestCase
         foreach ($rejected as $version) {
             $this->assertFalse(Semver::satisfies($version, $constraint), "$package $constraint must reject $version.");
         }
+    }
+
+    /**
+     * PHP releases at the edges of each minor line's security floor.
+     *
+     * @return array<string, array{string, bool}> The PHP version and whether the package must
+     *     accept it, keyed by a description.
+     */
+    public static function phpReleases(): array
+    {
+        return [
+            'last 7.4 release' => ['7.4.33', false],
+            'first 8.2 release' => ['8.2.0', false],
+            '8.2 security release of the same date' => ['8.2.37', false],
+            'later 8.2 release' => ['8.2.99', false],
+            'first 8.3 release' => ['8.3.0', false],
+            '8.3 below the floor' => ['8.3.37', false],
+            '8.3 floor' => ['8.3.38', true],
+            '8.3 above the floor' => ['8.3.99', true],
+            'first 8.4 release' => ['8.4.0', false],
+            '8.4 below the floor' => ['8.4.28', false],
+            '8.4 floor' => ['8.4.29', true],
+            '8.4 above the floor' => ['8.4.99', true],
+            'first 8.5 release' => ['8.5.0', false],
+            '8.5 below the floor' => ['8.5.13', false],
+            '8.5 floor' => ['8.5.14', true],
+            '8.5 above the floor' => ['8.5.99', true],
+            '8.6 below the floor' => ['8.6.0', false],
+            '8.6 floor' => ['8.6.1', true],
+            'next minor line' => ['8.7.0', true],
+            'next major line' => ['9.0.0', false],
+        ];
+    }
+
+    /**
+     * Test that the PHP constraint has a separate security floor for each minor line.
+     *
+     * A caret range such as `^8.3.38` also admits 8.4.0, so one range that is too wide removes
+     * the floor of every later minor line.
+     *
+     * @param string $version  The PHP version to check.
+     * @param bool   $accepted Whether the constraint must accept the version.
+     */
+    #[Test]
+    #[DataProvider('phpReleases')]
+    public function phpConstraintAdmitsOnlyPatchedReleases(string $version, bool $accepted): void
+    {
+        $constraint = self::runtimeRequirements()['php'];
+
+        $this->assertSame($accepted, Semver::satisfies($version, $constraint), "PHP $version against $constraint.");
+    }
+
+    /** Test that the lock file is resolved for a PHP release that the package accepts. */
+    #[Test]
+    public function platformPhpIsAPatchedRelease(): void
+    {
+        $platform = self::readJson('composer.json')['config']['platform']['php'] ?? null;
+        $this->assertNotNull($platform, 'composer.json must set config.platform.php.');
+
+        $constraint = self::runtimeRequirements()['php'];
+        $this->assertTrue(Semver::satisfies($platform, $constraint), "Platform PHP $platform must satisfy $constraint.");
+
+        $lock = self::readJson('composer.lock');
+        $this->assertSame($constraint, $lock['platform']['php'], 'composer.lock must record the PHP constraint.');
+        $this->assertSame($platform, $lock['platform-overrides']['php'] ?? null, 'composer.lock must record the platform PHP.');
     }
 }
