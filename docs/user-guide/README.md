@@ -274,6 +274,14 @@ The package does *not* call `Relation::enforceMorphMap()`, so no
 `requireMorphMap()` flag is set on your application and your other unmapped
 morphs are unaffected.
 
+### Upgrading from 3.0.x
+
+Run the migrations after the upgrade. One migration adds an index to
+`b_annotations`, so that reading the annotations of a paragraph or a sentence no
+longer reads the whole table. It does not change your data. On a very large
+table the database needs time to build the index, so run the migration in a
+maintenance window if that matters to you.
+
 ### Upgrading from 2.x to 3.0.0
 
 **Before you upgrade**, confirm your own `Relation::morphMap()` does not already
