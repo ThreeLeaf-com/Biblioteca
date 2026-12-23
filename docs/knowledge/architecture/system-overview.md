@@ -4,7 +4,7 @@ title: System Overview
 description: What the Biblioteca package provides, what the host application must supply, and how the two connect.
 resource: src/Providers/BibliotecaServiceProvider.php
 tags: [architecture, laravel, package]
-timestamp: 2026-10-24T00:00:00Z
+timestamp: 2026-12-23T00:00:00Z
 ---
 
 # System Overview
@@ -72,12 +72,32 @@ The `register()` method binds nothing.
 
 ## Framework support
 
-[`composer.json`](../../../composer.json) requires PHP `>=8.2` and
-`illuminate/database` and `illuminate/support` at `^12.0 || ^13.0`. There is no
-CI; see [Testing Strategy](/testing/strategy.md) for how both Laravel majors are
+[`composer.json`](../../../composer.json) requires PHP
+`~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1` and `illuminate/database` and
+`illuminate/support` at `^12.0 || ^13.0`. There is no CI; see
+[Testing Strategy](/testing/strategy.md) for how both Laravel majors are
 checked.
 
-It also requires two packages that `illuminate/support` only suggests:
+The PHP constraint has one range for each minor version. Each range starts at
+the release that contains the
+[security fixes of 2026-12-17](https://www.php.net/archive/2026.php#2026-12-17-1).
+The first three ranges use `~`, not `^`: `^8.3.38` also accepts 8.4.0, which
+does not have the fixes. PHP 8.2 is excluded because its security support ends
+on 2026-12-31.
+
+`config.platform.php` is `8.5.14`, so Composer resolves `composer.lock` for a
+patched release on every machine. Composer ignores this setting when the
+package is a dependency, so it has no effect on a host application.
+
+In this repository, Composer checks the platform value and not the PHP that
+runs. `composer install` therefore does not refuse an unpatched local PHP. Run
+`php -v` to check your version.
+
+The locked Symfony 8 packages need PHP 8.4.1 or later. To develop on PHP 8.3,
+run `composer config platform.php 8.3.38`, and then run `composer update`. Do
+not commit the changes that these commands make.
+
+`composer.json` also requires two packages that `illuminate/support` only suggests:
 `symfony/uid` at `^7.2 || ^8.0`, because `UuidUtil` imports
 `Symfony\Component\Uid\Uuid`, and `ramsey/uuid` at `^4.7`, because the
 `HasUuids` models generate their keys through `Str::uuid7()`. Each range
@@ -101,6 +121,9 @@ See [Database Schema](/data/models/database-schema.md).
   method; `register()` has an empty body.
 - Verified 2026-09-04 against git HEAD — `composer.json` `require` block and
   `extra.laravel.providers` entry.
+- Verified 2026-12-23 against php.net — 8.3.38, 8.4.29, 8.5.14 and 8.6.1 are the
+  security releases of 2026-12-17. `composer update --dry-run` with each of them
+  as the platform resolves; with 8.2.37, 8.4.28 or 8.6.0 it refuses.
 - Verified 2026-10-24 against Packagist metadata — laravel/framework 12.x
   requires `symfony/uid` `^7.2` and 13.x requires `^7.4 || ^8.0`; both
   require `ramsey/uuid` `^4.7`.

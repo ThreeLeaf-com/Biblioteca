@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   last batch, which on a fresh install includes the tables.
   ([#23](https://github.com/ThreeLeaf-com/Biblioteca/issues/23))
 
+### Changed
+
+- **PHP releases without the security fixes of 2026-12-17 are refused, and PHP
+  8.2 is no longer supported.** The package now requires PHP
+  `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1` instead of `>=8.2`. On an older PHP
+  release, Composer does not install this version and can select an older one:
+  update PHP first. PHP 8.2 gets no security fixes after 2026-12-31.
+  ([#63](https://github.com/ThreeLeaf-com/Biblioteca/issues/63))
+
 ### Fixed
 
 - **Behaviour change: `Author::books()` now returns the author's books.** The
