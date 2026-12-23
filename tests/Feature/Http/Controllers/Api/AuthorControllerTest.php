@@ -50,17 +50,20 @@ class AuthorControllerTest extends TestCase
     #[Test]
     public function indexAuthorWithBooks(): void
     {
-        $books = Book::factory()->count(3)->create();
+        $author = Author::factory()->create();
+        $bookIds = Book::factory()->count(2)->for($author)->create()->pluck('book_id');
+        $otherBook = Book::factory()->create();
+        $authorWithoutBooks = Author::factory()->create();
         DB::enableQueryLog();
 
         $response = $this->getJson(route('authors.index'));
 
         $response->assertStatus(HttpCodes::HTTP_OK);
         $this->assertCount(2, DB::getQueryLog());
-        $this->assertEqualsCanonicalizing(
-            $books->map(fn (Book $book) => [$book->author_id, [$book->book_id]])->all(),
-            $response->collect('data')->map(fn (array $author) => [$author['author_id'], $author['books']])->all()
-        );
+        $booksByAuthor = $response->collect('data')->pluck('books', 'author_id');
+        $this->assertEqualsCanonicalizing($bookIds->all(), $booksByAuthor[$author->author_id]);
+        $this->assertSame([$otherBook->book_id], $booksByAuthor[$otherBook->author_id]);
+        $this->assertSame([], $booksByAuthor[$authorWithoutBooks->author_id]);
     }
 
     /**
