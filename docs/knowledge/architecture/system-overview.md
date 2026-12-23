@@ -97,7 +97,7 @@ The locked Symfony 8 packages need PHP 8.4.1 or later. To develop on PHP 8.3,
 run `composer config platform.php 8.3.38`, and then run `composer update`. Do
 not commit the changes that these commands make.
 
-It also requires two packages that `illuminate/support` only suggests:
+`composer.json` also requires two packages that `illuminate/support` only suggests:
 `symfony/uid` at `^7.2 || ^8.0`, because `UuidUtil` imports
 `Symfony\Component\Uid\Uuid`, and `ramsey/uuid` at `^4.7`, because the
 `HasUuids` models generate their keys through `Str::uuid7()`. Each range
