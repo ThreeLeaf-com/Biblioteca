@@ -74,7 +74,7 @@ The Biblioteca Model library includes the following data models:
 ],
 ```
 
-The package relies on the database to apply `ON DELETE CASCADE` and `ON DELETE SET NULL`. SQLite enforces foreign keys only when this setting is on. If the key is `false` or missing, deleting an author or a book gives no error but leaves its chapters, paragraphs, and sentences in the database. Laravel's default configuration sets the key to `true`; check it if you wrote the connection yourself or set `DB_FOREIGN_KEYS`. MySQL, MariaDB, and PostgreSQL need no setting.
+The package relies on the database to apply `ON DELETE CASCADE` and `ON DELETE SET NULL`. SQLite enforces foreign keys only when this setting is on. If the key is `false` or missing, a delete gives no error but leaves the dependent records in the database: the books and series of a deleted author, and the chapters, paragraphs, and sentences of a deleted book. Turning the setting on later does not remove records that are already orphaned. Laravel's default configuration sets the key to `true`; check it if you wrote the connection yourself or set `DB_FOREIGN_KEYS`. MySQL, MariaDB, and PostgreSQL need no setting.
 
 ## Usage
 

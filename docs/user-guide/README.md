@@ -83,7 +83,8 @@ Set `foreign_key_constraints` to `true` on the connection in
 `config/database.php`. Laravel's default configuration does this, but a
 connection array without the key, or `DB_FOREIGN_KEYS=false`, turns enforcement
 off. The [cascading deletes](#deletes-cascade) then do not run, and deleted
-records leave orphans. MySQL, MariaDB, and PostgreSQL need no setting.
+records leave orphans. Turning enforcement on later does not remove orphans that
+already exist. MySQL, MariaDB, and PostgreSQL need no setting.
 
 ## Working with the models
 
@@ -202,7 +203,8 @@ $publisher  = $book->publisher;
 Deleting an author deletes that author's books, and with them every chapter,
 paragraph, sentence, note, figure, index entry, and table-of-contents entry
 beneath. Deleting a publisher does **not** delete its books; their
-`publisher_id` is set to `null` instead.
+`publisher_id` is set to `null` instead. On SQLite, this needs
+`foreign_key_constraints`; see [Installation](#installation).
 
 Annotations are the exception to the cascade: they carry no foreign key, so
 deleting a paragraph or a sentence leaves its annotations behind. Clean them up
