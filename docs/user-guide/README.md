@@ -398,6 +398,12 @@ use ThreeLeaf\Biblioteca\Http\Controllers\Api\AuthorController;
 Route::apiResource('authors', AuthorController::class);
 ```
 
+Name the route parameter `<entity>_id` (as the example file does) or `<entity>`
+(as `Route::apiResource()` does), for example `{author_id}` or `{author}`. With
+any other name, an update that keeps the record's own unique key fails as a
+duplicate of itself. The package controllers need the plain key, not a bound
+model.
+
 ### Option B — include the example file
 
 ```php
