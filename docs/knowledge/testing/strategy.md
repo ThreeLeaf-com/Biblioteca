@@ -4,7 +4,7 @@ title: Testing Strategy
 description: The PHPUnit suites, how Laravel compatibility is checked, the runtime-dependency guard, how the coverage badge is produced, how to verify tests by mutation, and how foreign keys are enforced in feature tests.
 resource: phpunit.xml
 tags: [testing, phpunit, compatibility, coverage, mutation, transactions]
-timestamp: 2026-12-04T00:00:00Z
+timestamp: 2026-12-23T00:00:00Z
 ---
 
 # Testing Strategy
@@ -57,6 +57,12 @@ consumer that requires only `illuminate/database` and `illuminate/support`.
 reads `composer.json` directly to keep `symfony/uid` and `ramsey/uuid` in
 `require`, and uses `composer/semver` to check that each constraint admits the
 versions Laravel 12 and Laravel 13 require.
+
+The same test checks the PHP constraint with the releases on each side of every
+minor version's security floor, and checks that `config.platform.php` and
+`composer.lock` agree with it. When you raise a floor, change `composer.json`,
+run `composer update --lock`, and update the versions in the test. The suite
+runs on the PHP that is installed, not on `config.platform.php`.
 
 The guard covers those two packages only. The HTTP layer — controllers, requests,
 and resources — also imports `Illuminate\Http`, `Illuminate\Foundation`,

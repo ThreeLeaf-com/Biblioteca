@@ -47,7 +47,11 @@ configuration file.
 
 ## Requirements
 
-- PHP 8.2 or later
+- PHP 8.3.38 or later in 8.3, 8.4.29 or later in 8.4, 8.5.14 or later in 8.5,
+  or 8.6.1 or any later PHP 8 release. Composer refuses older releases because
+  they do not have the
+  [security fixes of 2026-12-17](https://www.php.net/archive/2026.php#2026-12-17-1).
+  PHP 8.2 is not supported.
 - Laravel 12 or Laravel 13
 - A PDO-capable database
 
