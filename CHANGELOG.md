@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Behaviour change: `Author::books()` now returns the author's books.** The
+  relation used `book_id` as its foreign key instead of `author_id`, so
+  `$author->books` was always empty and `$author->books()->create([...])`
+  failed because it did not set `author_id`. The `books` array of every author
+  in an API response, which includes the `author` object in book and series
+  responses, had the same defect: it was always `[]` and now lists the IDs of
+  the author's books. Host code that worked around the empty relation with its
+  own query can use the relation.
+  ([#24](https://github.com/ThreeLeaf-com/Biblioteca/issues/24))
+
 ## [3.0.4] - 2026-11-07
 
 ### Fixed

@@ -5,8 +5,10 @@ namespace Tests\Feature\Http\Controllers\Api;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
+use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
 use ThreeLeaf\Biblioteca\Http\Resources\BookResource;
 use ThreeLeaf\Biblioteca\Models\Author;
 use ThreeLeaf\Biblioteca\Models\Book;
@@ -36,6 +38,26 @@ class BookControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJson($expectedData);
+    }
+
+    /**
+     * {@link BookController::index()} lists the IDs of the books of each author, and loads them in one query.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function indexBookWithBooksOfAuthor(): void
+    {
+        $books = Book::factory()->count(3)->create();
+        DB::enableQueryLog();
+
+        $response = $this->getJson(route('books.index'));
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+        $this->assertCount(7, DB::getQueryLog());
+        $this->assertEqualsCanonicalizing(
+            $books->pluck('book_id')->map(fn (string $bookId) => [$bookId])->all(),
+            $response->collect('data')->pluck('author.books')->all()
+        );
     }
 
     /**
