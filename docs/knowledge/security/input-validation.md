@@ -79,8 +79,8 @@ constraint appear:
   package routes name that parameter `<entity>_id`, and `Route::apiResource()`
   names it `<entity>` (`{author}`, `{book}`, `{series}`). Every request in the
   table reads both names, as a plain string or as a bound model. A bound model
-  needs the host application's own controller: the package controllers take the
-  key as a string, so they answer 404 for a bound model. These names are part of
+  needs the host application's own controller: the package controllers look up
+  the plain key themselves, so a bound model does not work with them. These names are part of
   the contract: a host application that registers any other name loses the
   ignore, and an update that keeps its own key fails as a duplicate of itself.
 
