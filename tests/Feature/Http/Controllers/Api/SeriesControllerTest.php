@@ -4,9 +4,11 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Requests\SeriesRequest;
+use ThreeLeaf\Biblioteca\Http\Resources\AuthorResource;
 use ThreeLeaf\Biblioteca\Http\Resources\SeriesResource;
 use ThreeLeaf\Biblioteca\Models\Author;
 use ThreeLeaf\Biblioteca\Models\Book;
@@ -34,6 +36,27 @@ class SeriesControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJson($expectedData);
+    }
+
+    /**
+     * {@link SeriesController::index()} lists the IDs of the books of each author, and loads them in one query.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function indexSeriesWithBooksOfAuthor(): void
+    {
+        $seriesCollection = Series::factory()->count(3)->create();
+        $books = $seriesCollection->map(fn (Series $series) => Book::factory()->for($series->author)->create());
+        DB::enableQueryLog();
+
+        $response = $this->getJson(route('series.index'));
+
+        $response->assertStatus(HttpCodes::HTTP_OK);
+        $this->assertCount(4, DB::getQueryLog());
+        $this->assertEqualsCanonicalizing(
+            $books->map(fn (Book $book) => [$book->book_id])->all(),
+            $response->collect('data')->pluck('author.books')->all()
+        );
     }
 
     /**
