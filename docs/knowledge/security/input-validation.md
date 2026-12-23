@@ -4,7 +4,7 @@ title: Input Validation
 description: How Laravel form requests constrain incoming data, and the limits of that protection.
 resource: src/Http/Requests
 tags: [security, validation, laravel]
-timestamp: 2026-12-17T21:30:00Z
+timestamp: 2026-12-17T22:00:00Z
 ---
 
 # Input Validation
@@ -56,9 +56,9 @@ constraint appear:
   | ------------------ | -------------------------------------- | ---------------- | ------------------------------- |
   | `AuthorRequest`    | `first_name` + `last_name`             | `last_name`      | `author_id` or `author`         |
   | `PublisherRequest` | `name`                                 | `name`           | `publisher_id` or `publisher`   |
-  | `BookRequest`      | `title` + `author_id` + `publisher_id` | `title`          | `book_id`                       |
-  | `SeriesRequest`    | `title` + `author_id`                  | `title`          | `series_id`                     |
-  | `ChapterRequest`   | `book_id` + `chapter_number`           | `chapter_number` | `chapter_id`                    |
+  | `BookRequest`      | `title` + `author_id` + `publisher_id` | `title`          | `book_id` or `book`             |
+  | `SeriesRequest`    | `title` + `author_id`                  | `title`          | `series_id` or `series`         |
+  | `ChapterRequest`   | `book_id` + `chapter_number`           | `chapter_number` | `chapter_id` or `chapter`       |
 
   Each request with a composite key also sets a custom `.unique` message that
   names the whole key, for example "A book with this title, author and publisher
@@ -74,15 +74,17 @@ constraint appear:
   else becomes null, and the request fails on that input's own `uuid` rule. The
   same trait reads the id to ignore from the route parameter, and passes it only
   when it is a UUID. The controllers take the key as a plain string route
-  parameter and call `findOrFail()` themselves, so `ignore()` must read
-  `$this->route('<entity>_id')`, not a model binding. The route parameter names
-  in `routes/api.php` are therefore part of the contract: a host application
-  that registers `{book}` instead of `{book_id}` loses the ignore, and an update
-  that keeps its own key fails as a duplicate of itself.
+  parameter and call `findOrFail()` themselves, so `ignore()` reads
+  the route parameter and does not depend on a model binding. The
+  package routes name that parameter `<entity>_id`, and `Route::apiResource()`
+  names it `<entity>` (`{author}`, `{book}`, `{series}`). Every request in the
+  table reads both names, as a plain string or as a bound model. A bound model
+  needs the host application's own controller: the package controllers look up
+  the plain key themselves, so a bound model does not work with them. These names are part of
+  the contract: a host application that registers any other name loses the
+  ignore, and an update that keeps its own key fails as a duplicate of itself.
 
-  `AuthorRequest` and `PublisherRequest` also read the parameter name that
-  `Route::apiResource()` makes (`{author}`, `{publisher}`), as a plain string or
-  as a bound model. `AuthorRequest` scopes its rule on `first_name`, which is
+  `AuthorRequest` scopes its rule on `first_name`, which is
   free text and has no format to check, so it passes the scope as a closure. A
   closure binds the value in the query and never writes it into a rule string.
   A `first_name` that is not a string becomes null, and the request fails on
@@ -293,6 +295,10 @@ Nor does validation cover:
   backslashes is stored as plain text.
 - Verified 2026-09-04 against git HEAD — `Book` declares `protected $fillable`;
   `BookTag` and `BookGenre` declare none.
+- Verified 2026-12-17 by execution — on `Route::apiResource()` routes, an update
+  that keeps the key of its own book, series or chapter answers 200, the key of a
+  different one answers 422, and moving a chapter to a book that already uses its
+  number answers 422 on `book_id`.
 - Verified 2026-12-17 against git HEAD — `routes/api.php` declares
   `authors/{author_id}` and `publishers/{publisher_id}`, and both `update()`
   methods take the key as a plain string.

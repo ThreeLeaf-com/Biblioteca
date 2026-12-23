@@ -35,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parameter name, as a string or as a bound model. The name of a different
   author or publisher is still a 422.
   ([#9](https://github.com/ThreeLeaf-com/Biblioteca/issues/9))
+- **Book, series and chapter updates work on `Route::apiResource()` routes.**
+  `BookRequest`, `SeriesRequest` and `ChapterRequest` read only the parameter
+  names of the package routes, such as `book_id`. On a resource route, where the
+  name is `book`, an update that kept its own key answered 422 as a duplicate of
+  itself. Moving a chapter to a book that already uses its number answered 500
+  there, and is now a 422 on `book_id`. The package routes are not affected.
+  ([#9](https://github.com/ThreeLeaf-com/Biblioteca/issues/9))
 - **An author `first_name` is never parsed as part of the unique rule.** An
   array value is now a 422, not a 500. A string with quotes and backslashes is
   compared as plain text, so on Laravel versions that write the scope value into

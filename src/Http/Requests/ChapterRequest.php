@@ -93,7 +93,7 @@ class ChapterRequest extends FormRequest
                 'min:1',
                 Rule::unique(Chapter::TABLE_NAME)
                     ->where('book_id', $this->uuidInput('book_id'))
-                    ->ignore($this->uuidRouteParameter('chapter_id'), 'chapter_id'),
+                    ->ignore($this->chapterId(), 'chapter_id'),
             ],
             'title' => ['string', 'max:255'],
             'summary' => ['nullable', 'string'],
@@ -128,7 +128,7 @@ class ChapterRequest extends FormRequest
      */
     private function keptChapterNumberRules(): array
     {
-        $chapterId = $this->uuidRouteParameter('chapter_id');
+        $chapterId = $this->chapterId();
         if ($chapterId === null || $this->has('chapter_number')) {
             return [];
         }
@@ -143,5 +143,18 @@ class ChapterRequest extends FormRequest
                 ->where('chapter_number', $chapterNumber)
                 ->ignore($chapterId, 'chapter_id'),
         ];
+    }
+
+    /**
+     * Get the ID of the chapter that the request updates.
+     *
+     * The package routes name the parameter <code>chapter_id</code>; <code>Route::apiResource()</code> names it
+     * <code>chapter</code>.
+     *
+     * @return string|null The chapter ID, or null when the request creates a chapter.
+     */
+    private function chapterId(): ?string
+    {
+        return $this->uuidRouteParameter('chapter_id') ?? $this->uuidRouteParameter('chapter');
     }
 }
