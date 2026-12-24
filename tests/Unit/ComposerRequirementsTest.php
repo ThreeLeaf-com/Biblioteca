@@ -150,9 +150,9 @@ class ComposerRequirementsTest extends TestCase
         $this->assertSame($accepted, Semver::satisfies($version, $constraint), "PHP $version against $constraint.");
     }
 
-    /** Test that the newest version in the changelog has a date and is the version of the package. */
+    /** Test that the newest version in the changelog, below any unreleased changes, is that of the package and has a date. */
     #[Test]
-    public function changelogStartsWithTheVersionOfThePackage(): void
+    public function newestVersionInTheChangelogIsThatOfThePackage(): void
     {
         $changelog = file_get_contents(__DIR__ . '/../../CHANGELOG.md');
 

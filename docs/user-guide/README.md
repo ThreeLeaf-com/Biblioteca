@@ -404,8 +404,11 @@ generate it again.
 
 #### 5. If you must go back
 
-Roll back the three migrations **before** you install 2.3.0 again. While they are
-the last migrations that ran, use:
+Roll back the three migrations **before** you install 2.3.0 again. `--step` counts
+the migrations of the whole application, so first run `php artisan migrate:status`
+and check that these three are the last ones that ran. If newer migrations of your
+own ran after them, `--step=3` would roll back those instead: restore the backup,
+or roll back your own migrations first. If the three are the last ones, use:
 
 ```bash
 php artisan down
@@ -413,6 +416,10 @@ php artisan migrate:rollback --step=3 --force
 composer require "threeleaf/biblioteca:^2.3"
 php artisan up
 ```
+
+If you came from a 3.0.x version, go back to that version and not to 2.3.0. The
+morph alias migration then belongs to the version that you keep, and only the
+index migrations are new.
 
 Without `--step`, Laravel rolls back the whole last batch. Do not run 3.1.0 with
 the first migration rolled back: the code would write and query aliases, but the
