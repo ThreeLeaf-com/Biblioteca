@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * The index is added here and not in the migration that creates the table, because an
  * installed host does not run that migration again. A fresh install runs both.
+ *
+ * Laravel generates the name, as it does for the other indexes. A generated name follows the
+ * table prefix settings of the connection; PostgreSQL and SQLite need a different name for each prefix.
  */
 return new class extends Migration {
 
@@ -23,7 +26,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('b_annotations', function (Blueprint $table): void {
-            $table->index(['reference_id', 'reference_type'], 'b_annotations_reference_index');
+            $table->index(['reference_id', 'reference_type']);
         });
     }
 
@@ -35,7 +38,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('b_annotations', function (Blueprint $table): void {
-            $table->dropIndex('b_annotations_reference_index');
+            $table->dropIndex(['reference_id', 'reference_type']);
         });
     }
 };

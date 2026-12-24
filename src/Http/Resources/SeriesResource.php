@@ -22,10 +22,16 @@ use ThreeLeaf\Biblioteca\Models\Series;
             description: 'UUID of the series',
         ),
         new OA\Property(
-            property: 'name',
+            property: 'title',
             type: 'string',
             example: 'Mystery Chronicles',
-            description: 'Name of the series',
+            description: 'Title of the series',
+        ),
+        new OA\Property(
+            property: 'subtitle',
+            type: 'string',
+            example: 'The Complete Cases',
+            description: 'Subtitle of the series',
         ),
         new OA\Property(
             property: 'description',

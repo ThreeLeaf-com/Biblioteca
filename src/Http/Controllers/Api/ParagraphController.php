@@ -65,7 +65,7 @@ class ParagraphController extends Controller
                 description: 'Paragraph created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/ParagraphResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(ParagraphRequest $request): JsonResponse
@@ -146,6 +146,7 @@ class ParagraphController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/ParagraphResource'),
             ),
             new OA\Response(response: 404, description: 'Paragraph not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(ParagraphRequest $request, string $paragraph_id): ParagraphResource

@@ -51,7 +51,7 @@ use ThreeLeaf\Biblioteca\Models\Author;
             property: 'books',
             type: 'array',
             items: new OA\Items(type: 'string', description: 'Unique identifier for a book'),
-            description: 'Array of book IDs associated with the author',
+            description: 'Array of book IDs associated with the author. Present in author responses only; absent from the author of a book or a series',
         ),
     ],
 )]
@@ -59,6 +59,9 @@ class AuthorResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
+     *
+     * The <code>books</code> key is present only when the caller has loaded the relation. The author endpoints
+     * load it. Book and series responses do not, because each author there would repeat the whole list.
      *
      * @param Request $request
      *
@@ -72,7 +75,7 @@ class AuthorResource extends JsonResource
             'last_name' => $this->last_name,
             'biography' => $this->biography,
             'author_image_url' => $this->author_image_url,
-            'books' => $this->books->pluck('book_id')->toArray(),
+            'books' => $this->whenLoaded('books', fn () => $this->books->pluck('book_id')->all()),
         ];
     }
 }

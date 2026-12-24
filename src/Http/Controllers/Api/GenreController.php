@@ -65,7 +65,7 @@ class GenreController extends Controller
                 description: 'Genre created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/GenreResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(GenreRequest $request): JsonResponse
@@ -146,6 +146,7 @@ class GenreController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/GenreResource'),
             ),
             new OA\Response(response: 404, description: 'Genre not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(GenreRequest $request, string $genre_id): GenreResource

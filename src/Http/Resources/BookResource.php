@@ -17,9 +17,9 @@ use ThreeLeaf\Biblioteca\Models\Book;
     properties: [
         new OA\Property(
             property: 'book_id',
-            type: 'integer',
-            example: 1,
-            description: 'The unique ID of the book',
+            type: 'string',
+            example: 'b1234567-89ab-cdef-0123-456789abcdef',
+            description: 'UUID of the book',
         ),
         new OA\Property(
             property: 'title',
@@ -40,8 +40,8 @@ use ThreeLeaf\Biblioteca\Models\Book;
         ),
         new OA\Property(
             property: 'series',
-            type: 'object',
-            ref: '#/components/schemas/SeriesResource',
+            type: 'array',
+            items: new OA\Items(ref: '#/components/schemas/SeriesResource'),
             description: 'Series to which the book belongs',
         ),
         new OA\Property(
@@ -75,12 +75,6 @@ use ThreeLeaf\Biblioteca\Models\Book;
             type: 'string',
             example: 'An intriguing tale of mystery and discovery.',
             description: 'Summary of the book',
-        ),
-        new OA\Property(
-            property: 'number_in_series',
-            type: 'integer',
-            example: 1,
-            description: 'Number of the book in its series',
         ),
         new OA\Property(
             property: 'tags',

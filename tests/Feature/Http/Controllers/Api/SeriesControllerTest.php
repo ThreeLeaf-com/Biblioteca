@@ -41,24 +41,33 @@ class SeriesControllerTest extends TestCase
     }
 
     /**
-     * {@link SeriesController::index()} lists the IDs of the books of each author, and loads them in one query.
+     * {@link SeriesController::index()} names the author of each series but does not list the author's books,
+     * so each book is in the response only once.
      * @see {@link AuthorResource::toArray()}
      */
     #[Test]
-    public function indexSeriesWithBooksOfAuthor(): void
+    public function indexSeriesDoesNotListBooksOfAuthor(): void
     {
-        $seriesCollection = Series::factory()->count(3)->create();
-        $books = $seriesCollection->map(fn (Series $series) => Book::factory()->for($series->author)->create());
+        $author = Author::factory()->create();
+        $books = Series::factory()->count(3)->for($author)->create()->map(function (Series $series) use ($author) {
+            $book = Book::factory()->for($author)->create();
+            $series->attachBook($book->book_id);
+
+            return $book;
+        });
         DB::enableQueryLog();
 
         $response = $this->getJson(route('series.index'));
 
         $response->assertStatus(HttpCodes::HTTP_OK);
-        $this->assertCount(4, DB::getQueryLog());
-        $this->assertEqualsCanonicalizing(
-            $books->map(fn (Book $book) => [$book->book_id])->all(),
-            $response->collect('data')->pluck('author.books')->all()
-        );
+        $this->assertCount(3, DB::getQueryLog());
+        foreach ($response->json('data') as $series) {
+            $this->assertSame($author->author_id, $series['author']['author_id']);
+            $this->assertArrayNotHasKey('books', $series['author']);
+        }
+        foreach ($books as $book) {
+            $this->assertSame(1, substr_count($response->getContent(), $book->book_id));
+        }
     }
 
     /**
@@ -87,6 +96,7 @@ class SeriesControllerTest extends TestCase
             ->assertJsonPath('data.author.author_id', $author->author_id)
             ->assertJsonCount(0, 'data.books');
         $this->assertDatabaseHas(Series::TABLE_NAME, $data);
+        $response->assertJsonMissingPath('data.author.books');
     }
 
     /**
@@ -226,6 +236,8 @@ class SeriesControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJson($expectedData);
+        $response->assertJsonPath('data.author.author_id', $series->author_id)
+            ->assertJsonMissingPath('data.author.books');
     }
 
     /**
@@ -252,6 +264,8 @@ class SeriesControllerTest extends TestCase
 
         $response->assertJson($expectedData);
         $this->assertDatabaseHas(Series::TABLE_NAME, $updatedData);
+        $response->assertJsonPath('data.author.author_id', $series->author_id)
+            ->assertJsonMissingPath('data.author.books');
     }
 
     /**

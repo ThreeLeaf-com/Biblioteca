@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use OpenApi\Attributes as OA;
 use ThreeLeaf\Biblioteca\Constants\BibliotecaConstants;
+use ThreeLeaf\Biblioteca\Traits\DerivesUuidKey;
 use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 
 /**
@@ -54,6 +55,7 @@ use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 class Sentence extends Model
 {
     use HasUuids;
+    use DerivesUuidKey;
     use HasFactory;
 
     public const TABLE_NAME = BibliotecaConstants::TABLE_PREFIX . 'sentences';

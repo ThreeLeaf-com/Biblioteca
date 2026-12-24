@@ -43,23 +43,43 @@ class BookControllerTest extends TestCase
     }
 
     /**
-     * {@link BookController::index()} lists the IDs of the books of each author, and loads them in one query.
+     * {@link BookController::index()} names the author of each book but does not list the author's books, so
+     * the response grows with the number of books and not with its square.
      * @see {@link AuthorResource::toArray()}
      */
     #[Test]
-    public function indexBookWithBooksOfAuthor(): void
+    public function indexBookDoesNotListBooksOfAuthor(): void
     {
-        $books = Book::factory()->count(3)->create();
+        $author = Author::factory()->create();
+        $books = Book::factory()->count(5)->for($author)->create();
         DB::enableQueryLog();
 
         $response = $this->getJson(route('books.index'));
 
         $response->assertStatus(HttpCodes::HTTP_OK);
-        $this->assertCount(7, DB::getQueryLog());
-        $this->assertEqualsCanonicalizing(
-            $books->pluck('book_id')->map(fn (string $bookId) => [$bookId])->all(),
-            $response->collect('data')->pluck('author.books')->all()
-        );
+        $this->assertCount(6, DB::getQueryLog());
+        $this->assertSame(array_fill(0, 5, $author->author_id), $response->collect('data')->pluck('author.author_id')->all());
+        foreach ($response->json('data') as $book) {
+            $this->assertArrayNotHasKey('books', $book['author']);
+        }
+        foreach ($books as $book) {
+            $this->assertSame(1, substr_count($response->getContent(), $book->book_id));
+        }
+    }
+
+    /**
+     * {@link BookController::show()} does not list the author's books.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function showBookDoesNotListBooksOfAuthor(): void
+    {
+        $book = Book::factory()->create();
+
+        $this->getJson(route('books.show', $book))
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.author.author_id', $book->author_id)
+            ->assertJsonMissingPath('data.author.books');
     }
 
     /**

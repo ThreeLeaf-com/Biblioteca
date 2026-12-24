@@ -4,7 +4,7 @@ title: Input Validation
 description: How Laravel form requests constrain incoming data, and the limits of that protection.
 resource: src/Http/Requests
 tags: [security, validation, laravel]
-timestamp: 2026-12-17T22:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # Input Validation
@@ -52,13 +52,16 @@ constraint appear:
   `Rule::unique()->ignore(...)` rule, with a `where(...)` scope when the key is
   composite, so a duplicate is a 422 and not a database error:
 
-  | Request            | Unique key                             | Error on         | Ignores route parameter         |
-  | ------------------ | -------------------------------------- | ---------------- | ------------------------------- |
-  | `AuthorRequest`    | `first_name` + `last_name`             | `last_name`      | `author_id` or `author`         |
-  | `PublisherRequest` | `name`                                 | `name`           | `publisher_id` or `publisher`   |
-  | `BookRequest`      | `title` + `author_id` + `publisher_id` | `title`          | `book_id` or `book`             |
-  | `SeriesRequest`    | `title` + `author_id`                  | `title`          | `series_id` or `series`         |
-  | `ChapterRequest`   | `book_id` + `chapter_number`           | `chapter_number` | `chapter_id` or `chapter`       |
+  | Request            | Unique key                             | Error on           | Ignores route parameter         |
+  | ------------------ | -------------------------------------- | ------------------ | ------------------------------- |
+  | `AuthorRequest`    | `first_name` + `last_name`             | `last_name`        | `author_id` or `author`         |
+  | `PublisherRequest` | `name`                                 | `name`             | `publisher_id` or `publisher`   |
+  | `BookRequest`      | `title` + `author_id` + `publisher_id` | `title`            | `book_id` or `book`             |
+  | `SeriesRequest`    | `title` + `author_id`                  | `title`            | `series_id` or `series`         |
+  | `ChapterRequest`   | `book_id` + `chapter_number`           | `chapter_number`   | `chapter_id` or `chapter`       |
+  | `ParagraphRequest` | `chapter_id` + `paragraph_number`      | `paragraph_number` | `paragraph_id` or `paragraph`   |
+  | `SentenceRequest`  | `paragraph_id` + `sentence_number`     | `sentence_number`  | `sentence_id` or `sentence`     |
+  | `TagRequest`       | `name`                                 | `name`             | `tag_id` or `tag`               |
 
   Each request with a composite key also sets a custom `.unique` message that
   names the whole key, for example "A book with this title, author and publisher

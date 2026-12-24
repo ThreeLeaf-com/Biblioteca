@@ -149,4 +149,25 @@ class OpenApiDocumentTest extends TestCase
             }
         }
     }
+
+    /** Every create and update operation documents the answer to an invalid body: 422, never 400. */
+    #[Test]
+    public function operationsWithBodyDocumentValidationFailure()
+    {
+        $checked = 0;
+        foreach (self::$document->paths as $path) {
+            foreach ($path->operations() as $operation) {
+                if (Generator::isDefault($operation->requestBody)) {
+                    continue;
+                }
+                $checked++;
+                $statuses = array_map(static fn ($response) => (string)$response->response, $operation->responses);
+
+                $this->assertContains('422', $statuses, "$operation->method $path->path");
+                $this->assertNotContains('400', $statuses, "$operation->method $path->path");
+            }
+        }
+
+        $this->assertSame(24, $checked, 'Eleven creates, eleven updates, and the tags and genres of a book.');
+    }
 }

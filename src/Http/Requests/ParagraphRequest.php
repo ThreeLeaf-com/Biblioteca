@@ -3,7 +3,9 @@
 namespace ThreeLeaf\Biblioteca\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use ThreeLeaf\Biblioteca\Http\Requests\Concerns\ReadsUuidInput;
 use ThreeLeaf\Biblioteca\Models\Chapter;
 use ThreeLeaf\Biblioteca\Models\Paragraph;
 
@@ -38,6 +40,8 @@ use ThreeLeaf\Biblioteca\Models\Paragraph;
 )]
 class ParagraphRequest extends FormRequest
 {
+    use ReadsUuidInput;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -56,9 +60,34 @@ class ParagraphRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'chapter_id' => ['required', 'exists:' . Chapter::TABLE_NAME . ',chapter_id', 'uuid'],
-            'paragraph_number' => ['required', 'integer', 'min:1'],
+            'chapter_id' => ['bail', 'required', 'uuid', 'exists:' . Chapter::TABLE_NAME . ',chapter_id'],
+            'paragraph_number' => [
+                'bail',
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique(Paragraph::TABLE_NAME)
+                    ->where('chapter_id', $this->uuidInput('chapter_id'))
+                    /* The package routes name the parameter paragraph_id; Route::apiResource() names it paragraph. */
+                    ->ignore(
+                        $this->uuidRouteParameter('paragraph_id') ?? $this->uuidRouteParameter('paragraph'),
+                        'paragraph_id'
+                    ),
+            ],
             'content' => ['required', 'string'],
+        ];
+    }
+
+    /**
+     * Get the custom validation message for the composite unique key.
+     *
+     * @return array<string, string> The message, keyed by attribute and rule.
+     * @noinspection PhpMissingParentCallCommonInspection
+     */
+    public function messages(): array
+    {
+        return [
+            'paragraph_number.unique' => 'This chapter already has a paragraph with this number.',
         ];
     }
 }

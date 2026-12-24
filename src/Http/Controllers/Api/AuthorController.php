@@ -17,6 +17,9 @@ use ThreeLeaf\Biblioteca\Models\Author;
 #[OA\Tag(name: 'Biblioteca/Authors', description: 'API Endpoints for managing Authors in Biblioteca')]
 class AuthorController extends Controller
 {
+    /** The relation that {@link AuthorResource} lists, with only the columns that it needs. */
+    private const BOOKS = 'books:book_id,author_id';
+
     /**
      * Display a listing of the authors.
      *
@@ -39,7 +42,7 @@ class AuthorController extends Controller
     )]
     public function index(): ResourceCollection
     {
-        $authors = Author::with('books:book_id,author_id')->get();
+        $authors = Author::with(self::BOOKS)->get();
 
         return AuthorResource::collection($authors);
     }
@@ -65,7 +68,7 @@ class AuthorController extends Controller
                 description: 'Author created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/AuthorResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(AuthorRequest $request): JsonResponse
@@ -73,7 +76,7 @@ class AuthorController extends Controller
         $validatedData = $request->validated();
         $author = Author::create($validatedData);
 
-        return (new AuthorResource($author))
+        return (new AuthorResource($author->load(self::BOOKS)))
             ->response()
             ->setStatusCode(HttpCodes::HTTP_CREATED);
     }
@@ -111,7 +114,7 @@ class AuthorController extends Controller
     {
         $author = Author::findOrFail($author_id);
 
-        return new AuthorResource($author);
+        return new AuthorResource($author->load(self::BOOKS));
     }
 
     /**
@@ -146,6 +149,7 @@ class AuthorController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/AuthorResource'),
             ),
             new OA\Response(response: 404, description: 'Author not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(AuthorRequest $request, string $author_id): AuthorResource
@@ -154,7 +158,7 @@ class AuthorController extends Controller
         $validatedData = $request->validated();
         $author->update($validatedData);
 
-        return new AuthorResource($author);
+        return new AuthorResource($author->load(self::BOOKS));
     }
 
     /**
