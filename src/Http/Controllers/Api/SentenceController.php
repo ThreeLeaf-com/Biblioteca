@@ -124,7 +124,7 @@ class SentenceController extends Controller
     )]
     public function show(string $sentence_id): SentenceResource
     {
-        $sentence = Sentence::findOrFail($sentence_id);
+        $sentence = $this->findByUrlId(Sentence::query(), $sentence_id);
 
         return new SentenceResource($sentence);
     }
@@ -170,7 +170,7 @@ class SentenceController extends Controller
     )]
     public function update(SentenceRequest $request, string $sentence_id): SentenceResource
     {
-        $sentence = Sentence::findOrFail($sentence_id);
+        $sentence = $this->findByUrlId(Sentence::query(), $sentence_id);
         $validatedData = $request->validated();
         $sentence->update($validatedData);
 
@@ -204,7 +204,7 @@ class SentenceController extends Controller
     )]
     public function destroy(string $sentence_id): JsonResponse
     {
-        $sentence = Sentence::findOrFail($sentence_id);
+        $sentence = $this->findByUrlId(Sentence::query(), $sentence_id);
         $sentence->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);

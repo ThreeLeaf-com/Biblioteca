@@ -455,7 +455,7 @@ remove an author's entire library.
 
 Validation is not authorization: a well-formed payload from an anonymous caller
 is still accepted. And validation covers request *bodies* — the routes that take
-only path parameters resolve them with `findOrFail()`, which reports a missing
+only path parameters look up the record, which reports a missing
 row but nothing about who asked.
 
 Before exposing any of these routes:

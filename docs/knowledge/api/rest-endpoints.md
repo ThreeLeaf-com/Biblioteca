@@ -85,6 +85,9 @@ or `ResourceCollection` from
 [`src/Http/Resources/`](../../../src/Http/Resources) — see
 [Input Validation](/security/input-validation.md).
 
+**An ID in the URL that names no record is a 404,** also when it is not a UUID.
+See [Input Validation](/security/input-validation.md).
+
 **Only author responses list an author's books.** `authors.index`,
 `authors.show`, `authors.store` and `authors.update` return the IDs in `books`.
 The `author` object in a book or series response has no `books` key.
@@ -126,7 +129,7 @@ present in the referenced table. A batch containing one unknown identifier
 attaches none of it.
 
 `books.removeTag` and `books.removeGenre` carry no body, so they take no request
-object, but they resolve their path identifier with `findOrFail()` — an unknown
+object, but they look up their path identifier — an unknown
 one is a 404 rather than the silent 200 it used to be.
 
 Before 2.3.0 none of the four validated anything, and an unknown identifier

@@ -117,7 +117,7 @@ class BookController extends Controller
     )]
     public function show($book_id)
     {
-        $book = Book::with(['author', 'publisher', 'series', 'tags', 'genres'])->findOrFail($book_id);
+        $book = $this->findByUrlId(Book::with(['author', 'publisher', 'series', 'tags', 'genres']), $book_id);
 
         return new BookResource($book);
     }
@@ -158,7 +158,7 @@ class BookController extends Controller
     )]
     public function update(BookRequest $request, $book_id)
     {
-        $book = Book::findOrFail($book_id);
+        $book = $this->findByUrlId(Book::query(), $book_id);
         $validatedData = $request->validated();
         $book->update($validatedData);
 
@@ -188,7 +188,7 @@ class BookController extends Controller
     )]
     public function destroy($book_id)
     {
-        $book = Book::findOrFail($book_id);
+        $book = $this->findByUrlId(Book::query(), $book_id);
         $book->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);
@@ -241,7 +241,7 @@ class BookController extends Controller
     )]
     public function addTags(BookTagRequest $request, $book_id): JsonResponse
     {
-        $book = Book::findOrFail($book_id);
+        $book = $this->findByUrlId(Book::query(), $book_id);
         $book->tags()->syncWithoutDetaching($request->validated('tag_ids'));
 
         return response()->json(['message' => 'Tags added successfully']);
@@ -291,9 +291,9 @@ class BookController extends Controller
     )]
     public function removeTag($book_id, $tag_id): JsonResponse
     {
-        $book = Book::findOrFail($book_id);
+        $book = $this->findByUrlId(Book::query(), $book_id);
         /* Resolve rather than detaching the raw path value, so an unknown identifier is a 404. */
-        $tag = Tag::findOrFail($tag_id);
+        $tag = $this->findByUrlId(Tag::query(), $tag_id);
         $book->tags()->detach($tag->tag_id);
 
         return response()->json(['message' => 'Tag removed successfully']);
@@ -347,7 +347,7 @@ class BookController extends Controller
     )]
     public function addGenres(BookGenreRequest $request, $book_id): JsonResponse
     {
-        $book = Book::findOrFail($book_id);
+        $book = $this->findByUrlId(Book::query(), $book_id);
         $book->genres()->syncWithoutDetaching($request->validated('genre_ids'));
 
         return response()->json(['message' => 'Genres added successfully']);
@@ -398,9 +398,9 @@ class BookController extends Controller
     )]
     public function removeGenre($book_id, $genre_id): JsonResponse
     {
-        $book = Book::findOrFail($book_id);
+        $book = $this->findByUrlId(Book::query(), $book_id);
         /* Resolve rather than detaching the raw path value, so an unknown identifier is a 404. */
-        $genre = Genre::findOrFail($genre_id);
+        $genre = $this->findByUrlId(Genre::query(), $genre_id);
         $book->genres()->detach($genre->genre_id);
 
         return response()->json(['message' => 'Genre removed successfully']);

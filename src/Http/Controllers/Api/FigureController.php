@@ -124,7 +124,7 @@ class FigureController extends Controller
     )]
     public function show(string $figure_id): FigureResource
     {
-        $figure = Figure::findOrFail($figure_id);
+        $figure = $this->findByUrlId(Figure::query(), $figure_id);
 
         return new FigureResource($figure);
     }
@@ -170,7 +170,7 @@ class FigureController extends Controller
     )]
     public function update(FigureRequest $request, string $figure_id): FigureResource
     {
-        $figure = Figure::findOrFail($figure_id);
+        $figure = $this->findByUrlId(Figure::query(), $figure_id);
         $validatedData = $request->validated();
         $figure->update($validatedData);
 
@@ -204,7 +204,7 @@ class FigureController extends Controller
     )]
     public function destroy(string $figure_id): JsonResponse
     {
-        $figure = Figure::findOrFail($figure_id);
+        $figure = $this->findByUrlId(Figure::query(), $figure_id);
         $figure->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);
