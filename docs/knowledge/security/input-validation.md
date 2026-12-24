@@ -48,6 +48,10 @@ constraint appear:
   write that would otherwise fail at the database constraint. The `uuid` rule
   runs first, with `bail`, so a non-string value (an array, for example) is a
   422 and never reaches the `exists` query, which would fail with a 500.
+  [`UuidBeforeExistsTest`](../../../tests/Feature/Http/Requests/UuidBeforeExistsTest.php)
+  checks this order in every request class, and
+  [`UuidInputTest`](../../../tests/Feature/Http/Requests/UuidInputTest.php)
+  checks that no query of the validation contains an invalid ID.
 - **Uniqueness** — each unique key below has a matching
   `Rule::unique()->ignore(...)` rule, with a `where(...)` scope when the key is
   composite, so a duplicate is a 422 and not a database error:
