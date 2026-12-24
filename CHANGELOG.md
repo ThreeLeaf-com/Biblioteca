@@ -53,18 +53,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#63](https://github.com/ThreeLeaf-com/Biblioteca/issues/63))
 - **API change: `GET /api/chapters?bookId=...` with an invalid `bookId` is a 422.**
   A value that is not a UUID gave an empty list on SQLite, MySQL and MariaDB and
-  a 500 on PostgreSQL, and `bookId[]=...` was a 500 on every database. A UUID
+  a 500 on PostgreSQL, `bookId[]=...` was a 500 on every database, and `bookId=0`
+  listed the chapters of all books. A UUID
   without hyphens is a 422 too; PostgreSQL accepted it, and so did MariaDB 10.7 or
   later with the `mariadb` driver. A UUID that no book has still gives an empty
   list, and an empty `bookId` still lists the chapters of all books.
   ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
 - **API change: chapter, paragraph and sentence numbers are always integers.**
-  A create or an update that sent `"7"`, `"+7"` or `true` as `chapter_number`,
-  `paragraph_number` or `sentence_number` returned the value as it was sent, and
-  a later read returned the integer. The models now cast the three attributes,
+  A create or an update that sent `"7"` or `"+7"` as `chapter_number`,
+  `paragraph_number` or `sentence_number` could return the value as it was sent,
+  and a later read returned the integer. The models now cast the three attributes,
   also in host code: `$chapter->chapter_number` is an integer as soon as it is
-  set, and a value that is not a number becomes 0. The ID of a new record is
-  derived from the integer too, so `"+7"` and `7` give the same ID.
+  set. The ID of a new record is derived from the integer too, so `"+7"` and `7`
+  give the same ID.
   ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
 
 ### Removed
