@@ -33,9 +33,9 @@ use ThreeLeaf\Biblioteca\Models\Paragraph;
         ),
         new OA\Property(
             property: 'paragraph_number',
-            oneOf: [new OA\Schema(type: 'integer'), new OA\Schema(type: 'string', pattern: '^\d+$')],
+            type: 'integer',
             example: 1,
-            description: 'Number of the paragraph in the chapter. A string only after a create or an update that sent a string of digits',
+            description: 'Number of the paragraph in the chapter',
         ),
         new OA\Property(
             property: 'content',

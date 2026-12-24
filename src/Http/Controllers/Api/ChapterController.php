@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Support\Facades\Validator;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use ThreeLeaf\Biblioteca\Http\Controllers\Controller;
@@ -30,6 +31,8 @@ class ChapterController extends Controller
     /**
      * Display a listing of the chapters.
      *
+     * An invalid <code>bookId</code> must not reach the query, because a database with a native UUID type fails on it.
+     *
      * @param Request $request The request object
      *
      * @return ResourceCollection<ChapterResource> The {@link ChapterResource}
@@ -42,8 +45,8 @@ class ChapterController extends Controller
             new OA\Parameter(
                 name: 'bookId',
                 in: 'query',
-                description: 'ID of the book',
-                schema: new OA\Schema(type: 'string'),
+                description: 'ID of the book. Without it, the list has the chapters of all books. An ID that no book has gives an empty list',
+                schema: new OA\Schema(type: 'string', format: 'uuid'),
             ),
         ],
         responses: [
@@ -62,12 +65,14 @@ class ChapterController extends Controller
                     type: 'object',
                 ),
             ),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function index(Request $request): ResourceCollection
     {
-        $bookId = $request->query('bookId');
-        $chapters = $this->chapterService->getAll($bookId);
+        /* Only the query string: a value in a body does not filter the list. */
+        $filter = Validator::make($request->query(), ['bookId' => ['nullable', 'uuid']])->validate();
+        $chapters = $this->chapterService->getAll($filter['bookId'] ?? null);
 
         return ChapterResource::collection($chapters);
     }

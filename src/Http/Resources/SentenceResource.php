@@ -33,9 +33,9 @@ use ThreeLeaf\Biblioteca\Models\Sentence;
         ),
         new OA\Property(
             property: 'sentence_number',
-            oneOf: [new OA\Schema(type: 'integer'), new OA\Schema(type: 'string', pattern: '^\d+$')],
+            type: 'integer',
             example: 1,
-            description: 'Number of the sentence within the paragraph. A string only after a create or an update that sent a string of digits',
+            description: 'Number of the sentence within the paragraph',
         ),
         new OA\Property(
             property: 'content',

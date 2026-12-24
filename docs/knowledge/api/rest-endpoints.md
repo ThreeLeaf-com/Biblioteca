@@ -109,13 +109,16 @@ for a list. A related record is in the response only when the endpoint loads it:
 
 A related record does not contain its own relations.
 
-`chapter_number`, `paragraph_number` and `sentence_number` accept a string of
-digits. The response to that create or update then has the string, and a later
-read has the integer. A chapter with content is an exception: it is read again
-after it was parsed, so its response has the integer.
+`chapter_number`, `paragraph_number` and `sentence_number` accept an integer in
+any form that Laravel's `integer` rule accepts, for example `"7"`. The models
+cast them, so every response has an integer.
 
-`number_in_series` in the body of a book must be an integer, but it is not stored.
-The `book_ids` of a series set the order of its books.
+The `book_ids` of a series set the order of its books. The body of a book has no
+field for it.
+
+`GET chapters?bookId={book_id}` lists the chapters of one book. A `bookId` that is
+not a UUID is a 422. An empty `bookId` is no filter, and a UUID that no book has
+gives an empty list.
 
 **The five non-resource routes return no resource.** `library.index`,
 `books.addTags`, `books.removeTag`, `books.addGenres`, and `books.removeGenre`
