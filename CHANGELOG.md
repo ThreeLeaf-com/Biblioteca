@@ -5,7 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-24
+
+Versions 3.0.0 to 3.0.4 below were never published. An application that comes
+from 2.3.0 on Packagist gets all of their changes with this version, among them
+the breaking change of `reference_type` in 3.0.0. The tags 2.3.1 and 2.3.2 are
+not on Packagist either; their code is that of 3.0.1 and 3.0.4. The
+[upgrade notes](docs/user-guide/README.md#upgrading-from-2x-to-310) list
+everything to check, in one place.
 
 ### Added
 
@@ -33,6 +40,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Laravel 12 is no longer supported.** The package requires
+  `illuminate/database` and `illuminate/support` `^13.32`, and `symfony/uid`
+  `^7.4 || ^8.0` as Laravel 13 does. In an application with Laravel 12, Composer
+  does not install this version: use `^2.3`, which supports Laravel 12 and 13. Older
+  releases of Laravel 13 can fail on PHP 8.6, on a deprecation in Laravel itself.
+  ([#76](https://github.com/ThreeLeaf-com/Biblioteca/issues/76))
 - **API change: the `author` object in book and series responses has no `books`
   key.** Up to 3.0.4, `books` was there but always `[]`. The endpoints of
   authors (`GET`, `POST` and `PUT` `authors`) still return `books`, now with the
@@ -67,6 +80,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set. The ID of a new record is derived from the integer too, so `"+7"` and `7`
   give the same ID.
   ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
+
+- **Behaviour change: your own update routes need a known parameter name.** The
+  unique rules of books, series, chapters (new in 3.0.4), paragraphs, sentences and
+  tags ignore the record that the route parameter `<entity>_id` or `<entity>`
+  names. On a route of yours with another name, such as `{id}`, an update that keeps
+  its own unique values is a 422 as a duplicate of itself. Rename the parameter.
+  ([#76](https://github.com/ThreeLeaf-com/Biblioteca/issues/76))
 
 ### Removed
 
