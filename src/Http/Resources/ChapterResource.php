@@ -17,6 +17,7 @@ use ThreeLeaf\Biblioteca\Models\Chapter;
  */
 #[OA\Schema(
     schema: 'ChapterResource',
+    required: ['chapter_id', 'book_id', 'chapter_number', 'title', 'summary', 'content', 'chapter_image_url'],
     properties: [
         new OA\Property(
             property: 'chapter_id',
@@ -32,39 +33,43 @@ use ThreeLeaf\Biblioteca\Models\Chapter;
         ),
         new OA\Property(
             property: 'chapter_number',
-            type: 'integer',
+            oneOf: [new OA\Schema(type: 'integer'), new OA\Schema(type: 'string', pattern: '^\d+$')],
             example: 1,
-            description: 'Number of the chapter in the book',
+            description: 'Number of the chapter in the book. A string only after a create or an update that sent a string of digits for a chapter without content',
         ),
         new OA\Property(
             property: 'title',
             type: 'string',
             example: 'The Mysterious Beginning',
             description: 'Title of the chapter',
+            nullable: true,
         ),
         new OA\Property(
             property: 'summary',
             type: 'string',
             example: 'This chapter introduces the main mystery.',
             description: 'A brief summary of the chapter',
+            nullable: true,
         ),
         new OA\Property(
             property: 'content',
             type: 'string',
             example: 'This is a paragraph.',
             description: 'The chapter content',
+            nullable: true,
         ),
         new OA\Property(
             property: 'chapter_image_url',
             type: 'string',
             example: 'https://example.com/chapter1.jpg',
             description: 'URL of the chapter’s image',
+            nullable: true,
         ),
         new OA\Property(
             property: 'paragraphs',
             type: 'array',
             items: new OA\Items(ref: '#/components/schemas/ParagraphResource'),
-            description: 'Paragraphs in this chapter',
+            description: 'Paragraphs in this chapter. The package endpoints do not return this key. It is present only when the host application has loaded the relation',
         ),
     ],
 )]

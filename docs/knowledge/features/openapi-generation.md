@@ -4,7 +4,7 @@ title: OpenAPI Generation
 description: How target/api-docs.json is produced from source attributes, why attributes rather than docblock annotations, and when it runs.
 resource: util/generate-open-api.php
 tags: [feature, openapi, swagger, composer, attributes]
-timestamp: 2026-12-04T00:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # OpenAPI Generation
@@ -121,7 +121,10 @@ under version control.
   eager-loaded relationship.
 - **Form requests** — `#[OA\Schema]` describing the request body, with
   `required` and `example` values.
-- **Resources** — `#[OA\Schema]` describing the response body.
+- **Resources** — `#[OA\Schema]` describing the resource. `required` lists the
+  keys that are always present, and `nullable: true` marks a column that can be
+  null. A key that comes from `whenLoaded()` is not in `required`, and its
+  description says when it is present.
 - **Controllers** — `#[OA\Tag]` on the class, namespaced `Biblioteca/<Entity>`,
   and `#[OA\Get]` / `#[OA\Post]` / `#[OA\Put]` / `#[OA\Delete]` on the methods.
 - **Enums** — `#[OA\Schema]` with an `enum` list, so `NoteType` and `Context`
@@ -133,10 +136,27 @@ takes `responses: [new OA\Response(...)]` and `parameters: [new OA\Parameter(...
 a schema takes `properties: [new OA\Property(...)]`, and a response or request
 body takes `content: new OA\JsonContent(...)`.
 
-Because the attributes live beside the code they describe, changing a column or
-a validation rule without updating its attribute leaves the specification
-wrong with no build failure. The build gate catches a document that is empty,
-not one that is merely stale. See [Conventions](/style/conventions.md) and
+An endpoint that returns a resource describes an object with the resource, or the
+list, in `data`, because Laravel wraps it so. A host application that calls
+`JsonResource::withoutWrapping()` gets responses without `data`, and the document
+does not fit it.
+
+Write a reference that has a description or can be null as
+`allOf: [new OA\Schema(ref: '...')]`. OpenAPI 3.0 ignores every key beside a
+`$ref`, and the generator drops them. For a reference that can be null, write
+`type: 'object'` too, because by OpenAPI 3.0.3 `nullable` needs a `type` in the
+same schema. Client generators read this form as intended. The specification has
+no better short form: a strict validator can still refuse null, because the
+referenced schema does not allow it. This concerns `publisher` in `BookResource`.
+
+**The responses have a test, the request bodies do not.**
+[`OpenApiResponseTest`](../../../tests/Feature/Http/OpenApiResponseTest.php) calls
+every operation that answers with a body and compares the body with the document:
+types, required keys, null values, relations, and no key without a description.
+It also compares the documented operations with the registered routes. A new
+column or a new relation in a response fails the test until the attribute names
+it. A changed validation rule without a changed attribute still leaves the
+document wrong with no failure. See [Conventions](/style/conventions.md) and
 [REST Endpoints](/api/rest-endpoints.md).
 
 ## Dependency
@@ -156,6 +176,8 @@ coupling, because an unread docblock is inert by definition.
 
 # Citations
 
+- Verified 2026-12-24 by execution — `OpenApiResponseTest` calls the 49 operations
+  that answer with a body, with filled and with empty optional columns.
 - Verified 2026-09-07 against git HEAD — `util/generate-open-api.php` scans
   `[__FILE__, __DIR__ . '/../src']`, writes `../target/api-docs.json`, and exits
   `1` on a `Throwable` or on a document with zero paths, zero schemas, or no

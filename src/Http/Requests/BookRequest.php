@@ -73,7 +73,7 @@ use ThreeLeaf\Biblioteca\Models\Publisher;
             property: 'number_in_series',
             type: 'integer',
             example: 1,
-            description: 'Number of the book in its series',
+            description: 'Must be an integer, but is not stored and not returned. The order of the books in a series is set with the book_ids of the series',
         ),
     ],
 )]

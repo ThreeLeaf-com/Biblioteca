@@ -93,6 +93,27 @@ The `author` object in a book or series response has no `books` key.
 all the author's books in each book would make the response grow with the square
 of the number of books.
 
+A resource is in `data`: `{"data": {...}}` for one record and `{"data": [...]}`
+for a list. A related record is in the response only when the endpoint loads it:
+
+| Endpoints                                 | Relations in the response                          |
+| ----------------------------------------- | -------------------------------------------------- |
+| `authors`: index, show, store, update     | `books` (IDs)                                      |
+| `books`: index, show                      | `author`, `publisher`, `series`, `tags`, `genres`  |
+| `books`: store, update                    | none                                               |
+| `series`: index, show, store, update      | `author`, `books`                                  |
+| All other entities                        | none                                               |
+
+A related record does not contain its own relations.
+
+`chapter_number`, `paragraph_number` and `sentence_number` accept a string of
+digits. The response to that create or update then has the string, and a later
+read has the integer. A chapter with content is an exception: it is read again
+after it was parsed, so its response has the integer.
+
+`number_in_series` in the body of a book must be an integer, but it is not stored.
+The `book_ids` of a series set the order of its books.
+
 **The five non-resource routes return no resource.** `library.index`,
 `books.addTags`, `books.removeTag`, `books.addGenres`, and `books.removeGenre`
 return a plain `response()->json([...])`. Two of them — `books.addTags` and
