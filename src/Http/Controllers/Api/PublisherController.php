@@ -124,7 +124,7 @@ class PublisherController extends Controller
     )]
     public function show(string $publisher_id): PublisherResource
     {
-        $publisher = Publisher::findOrFail($publisher_id);
+        $publisher = $this->findByUrlId(Publisher::query(), $publisher_id);
 
         return new PublisherResource($publisher);
     }
@@ -170,7 +170,7 @@ class PublisherController extends Controller
     )]
     public function update(PublisherRequest $request, string $publisher_id): PublisherResource
     {
-        $publisher = Publisher::findOrFail($publisher_id);
+        $publisher = $this->findByUrlId(Publisher::query(), $publisher_id);
         $validatedData = $request->validated();
         $publisher->update($validatedData);
 
@@ -204,7 +204,7 @@ class PublisherController extends Controller
     )]
     public function destroy(string $publisher_id): JsonResponse
     {
-        $publisher = Publisher::findOrFail($publisher_id);
+        $publisher = $this->findByUrlId(Publisher::query(), $publisher_id);
         $publisher->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);

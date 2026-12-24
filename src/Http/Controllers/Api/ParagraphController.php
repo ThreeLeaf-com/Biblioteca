@@ -124,7 +124,7 @@ class ParagraphController extends Controller
     )]
     public function show(string $paragraph_id): ParagraphResource
     {
-        $paragraph = Paragraph::findOrFail($paragraph_id);
+        $paragraph = $this->findByUrlId(Paragraph::query(), $paragraph_id);
 
         return new ParagraphResource($paragraph);
     }
@@ -170,7 +170,7 @@ class ParagraphController extends Controller
     )]
     public function update(ParagraphRequest $request, string $paragraph_id): ParagraphResource
     {
-        $paragraph = Paragraph::findOrFail($paragraph_id);
+        $paragraph = $this->findByUrlId(Paragraph::query(), $paragraph_id);
         $validatedData = $request->validated();
         $paragraph->update($validatedData);
 
@@ -204,7 +204,7 @@ class ParagraphController extends Controller
     )]
     public function destroy(string $paragraph_id): JsonResponse
     {
-        $paragraph = Paragraph::findOrFail($paragraph_id);
+        $paragraph = $this->findByUrlId(Paragraph::query(), $paragraph_id);
         $paragraph->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);
