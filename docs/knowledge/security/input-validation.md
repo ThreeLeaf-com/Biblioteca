@@ -20,7 +20,7 @@ validated nothing. `books.addTags` and `books.addGenres` now take
 `BookTagRequest` and `BookGenreRequest`, each requiring an array whose every
 element is a UUID present in the referenced table. `books.removeTag` and
 `books.removeGenre` still take no request object — they carry no body — but
-resolve their path identifier with `findOrFail()` rather than passing it
+resolve their path identifier with `findByUrlId()` rather than passing it
 straight to `detach()`, so an unknown one is a 404 rather than a silent no-op.
 
 Validation is all-or-nothing per request: a batch containing one unknown
@@ -81,7 +81,7 @@ constraint appear:
   else becomes null, and the request fails on that input's own `uuid` rule. The
   same trait reads the id to ignore from the route parameter, and passes it only
   when it is a UUID. The controllers take the key as a plain string route
-  parameter and call `findOrFail()` themselves, so `ignore()` reads
+  parameter and look up the record themselves, so `ignore()` reads
   the route parameter and does not depend on a model binding. The
   package routes name that parameter `<entity>_id`, and `Route::apiResource()`
   names it `<entity>` (`{author}`, `{book}`, `{series}`). Every request in the
@@ -112,6 +112,18 @@ constraint appear:
   the index. The same race applies to `ChapterService` auto-numbering. A host
   application that needs a clean response in that window can render
   `Illuminate\Database\UniqueConstraintViolationException` as a 409.
+
+- **IDs in the URL** — every controller looks up its record with
+  [`Controller::findByUrlId()`](../../../src/Http/Controllers/Controller.php).
+  An ID that is not a UUID is a 404 and reaches no query, because a database with
+  a native UUID type fails on it. The check is in the controllers and not on the
+  package routes, so that the routes of a host application have it too. A form
+  request runs before the controller, so an update with an invalid ID and an
+  invalid body is a 422. A new controller method must use `findByUrlId()`, or
+  `requireUuid()` before its own lookup, and not a plain `findOrFail()`. The ID
+  must have the standard form with hyphens, as in a request body. A native UUID
+  column also accepts other forms, for example without hyphens. Laravel creates
+  one on PostgreSQL, and on MariaDB 10.7 or later with the `mariadb` driver.
 
 Table names come from the model `TABLE_NAME` constants rather than string
 literals, so a rule cannot drift away from the schema.
@@ -251,6 +263,12 @@ Nor does validation cover:
   [Chapter Text Parsing](/features/chapter-text-parsing.md).
 
 # Citations
+
+- Verified 2026-12-24 by execution on PostgreSQL 17 — read, update and delete with
+  an ID that is not a UUID answer 404 for all eleven resources, and so do the tag
+  and genre endpoints of a book. The same on MariaDB 11.8 (native UUID column
+  with the `mariadb` driver) and 10.6 (text column), which answered 404 before
+  the change too.
 
 - Verified 2026-09-06 against git HEAD — `Annotation::REFERENCE_TYPES` maps
   `Paragraph::TABLE_NAME` to `Paragraph::class` and `Sentence::TABLE_NAME` to

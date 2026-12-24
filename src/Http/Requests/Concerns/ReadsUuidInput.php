@@ -40,7 +40,7 @@ trait ReadsUuidInput
      * Get a route parameter value when it is a well-formed UUID.
      *
      * The value is used as the id to ignore in a unique rule, or to look up the stored record. The form
-     * request is resolved before the controller's <code>findOrFail()</code>, so the value is not checked
+     * request is resolved before the controller looks up the record, so the value is not checked
      * yet. A value that is not a UUID would fail the query on a database with a native UUID type. When the
      * host application binds the parameter to a model, the key of that model is used.
      *

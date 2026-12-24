@@ -127,7 +127,7 @@ class AuthorController extends Controller
     )]
     public function show(string $author_id): AuthorResource
     {
-        $author = Author::findOrFail($author_id);
+        $author = $this->findByUrlId(Author::query(), $author_id);
 
         return new AuthorResource($author->load(self::BOOKS));
     }
@@ -173,7 +173,7 @@ class AuthorController extends Controller
     )]
     public function update(AuthorRequest $request, string $author_id): AuthorResource
     {
-        $author = Author::findOrFail($author_id);
+        $author = $this->findByUrlId(Author::query(), $author_id);
         $validatedData = $request->validated();
         $author->update($validatedData);
 
@@ -207,7 +207,7 @@ class AuthorController extends Controller
     )]
     public function destroy(string $author_id): JsonResponse
     {
-        $author = Author::findOrFail($author_id);
+        $author = $this->findByUrlId(Author::query(), $author_id);
         $author->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);

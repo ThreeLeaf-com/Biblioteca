@@ -124,7 +124,7 @@ class GenreController extends Controller
     )]
     public function show(string $genre_id): GenreResource
     {
-        $genre = Genre::findOrFail($genre_id);
+        $genre = $this->findByUrlId(Genre::query(), $genre_id);
 
         return new GenreResource($genre);
     }
@@ -170,7 +170,7 @@ class GenreController extends Controller
     )]
     public function update(GenreRequest $request, string $genre_id): GenreResource
     {
-        $genre = Genre::findOrFail($genre_id);
+        $genre = $this->findByUrlId(Genre::query(), $genre_id);
         $validatedData = $request->validated();
         $genre->update($validatedData);
 
@@ -204,7 +204,7 @@ class GenreController extends Controller
     )]
     public function destroy(string $genre_id): JsonResponse
     {
-        $genre = Genre::findOrFail($genre_id);
+        $genre = $this->findByUrlId(Genre::query(), $genre_id);
         $genre->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);
