@@ -4,7 +4,7 @@ title: REST Endpoints
 description: The example API route file, the resource endpoints it declares, and the request and response contracts behind them.
 resource: routes/api.php
 tags: [api, rest, routes, openapi]
-timestamp: 2026-12-23T00:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # REST Endpoints
@@ -51,8 +51,11 @@ A `store` or `update` that would duplicate a unique key is a 422, not a database
 error: an author with the same `first_name` and `last_name` (error on
 `last_name`), a publisher with the same `name`, a book with the same `title`,
 `author_id` and `publisher_id`, a series with the same `title` and `author_id`
-(error on `title`), or a chapter with the same `book_id` and `chapter_number`
-(error on `chapter_number`). An
+(error on `title`), a chapter with the same `book_id` and `chapter_number`
+(error on `chapter_number`), a paragraph with the same `chapter_id` and
+`paragraph_number` (error on `paragraph_number`), a sentence with the same
+`paragraph_id` and `sentence_number` (error on `sentence_number`), or a tag with
+the same `name`. An
 `update` that keeps the record's own key is accepted. A `chapters.update` that
 moves a chapter to another book without `chapter_number` keeps the stored
 number, and a clash in the target book is a 422 on `book_id`. See
@@ -81,6 +84,14 @@ The five-route resource shape validates through a `FormRequest` in
 or `ResourceCollection` from
 [`src/Http/Resources/`](../../../src/Http/Resources) — see
 [Input Validation](/security/input-validation.md).
+
+**Only author responses list an author's books.** `authors.index`,
+`authors.show`, `authors.store` and `authors.update` return the IDs in `books`.
+The `author` object in a book or series response has no `books` key.
+`AuthorResource` returns the key only when the relation is loaded, and only
+`AuthorController` loads it. The index routes have no pagination, so a list of
+all the author's books in each book would make the response grow with the square
+of the number of books.
 
 **The five non-resource routes return no resource.** `library.index`,
 `books.addTags`, `books.removeTag`, `books.addGenres`, and `books.removeGenre`
@@ -115,6 +126,9 @@ attributes. The generated OpenAPI document is the authoritative contract — see
 a host application's specification.
 
 # Citations
+
+- Verified 2026-12-24 by execution — `indexBookDoesNotListBooksOfAuthor` and
+  `indexSeriesDoesNotListBooksOfAuthor` find each book ID once in the response.
 
 - Verified 2026-09-05 against git HEAD — `BookController::addTags()` and
   `addGenres()` accept `BookTagRequest` / `BookGenreRequest`; `removeTag()` and

@@ -65,7 +65,7 @@ class PublisherController extends Controller
                 description: 'Publisher created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/PublisherResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(PublisherRequest $request): JsonResponse
@@ -146,6 +146,7 @@ class PublisherController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/PublisherResource'),
             ),
             new OA\Response(response: 404, description: 'Publisher not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(PublisherRequest $request, string $publisher_id): PublisherResource

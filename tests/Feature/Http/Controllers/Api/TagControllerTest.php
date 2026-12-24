@@ -8,6 +8,10 @@ use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Resources\TagResource;
 use ThreeLeaf\Biblioteca\Models\Tag;
+use PHPUnit\Framework\Attributes\TestWith;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use ThreeLeaf\Biblioteca\Http\Controllers\Api\TagController;
 use PHPUnit\Framework\Attributes\Test;
 
 /** Test {@link TagController}. */
@@ -107,5 +111,58 @@ class TagControllerTest extends TestCase
         $this->assertDatabaseMissing(Tag::TABLE_NAME, [
             'tag_id' => $tag->tag_id,
         ]);
+    }
+
+    /**
+     * {@link TagController::store()} rejects a name that is in use.
+     * @see {@link TagRequest::rules()}
+     */
+    #[Test]
+    public function storeDuplicateTagIsRejected(): void
+    {
+        $existing = Tag::factory()->create();
+
+        $this->postJson(route('tags.store'), ['name' => $existing->name])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['name']);
+        $this->assertDatabaseCount(Tag::TABLE_NAME, 1);
+    }
+
+    /**
+     * {@link TagController::store()} rejects a name that is not a string before any query uses it.
+     * @see {@link TagRequest::rules()}
+     */
+    #[Test]
+    public function storeTagWithArrayNameIsRejected(): void
+    {
+        DB::enableQueryLog();
+
+        $this->postJson(route('tags.store'), ['name' => ['Fiction']])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['name']);
+
+        $this->assertSame([], DB::getQueryLog());
+    }
+
+    /**
+     * {@link TagController::update()} accepts the tag's own name and rejects the name of a different tag, on the
+     * package route and on a resource route, where the parameter is named <code>tag</code>.
+     * @see {@link TagRequest::rules()}
+     */
+    #[Test]
+    #[TestWith(['api/tags'])]
+    #[TestWith(['resource/tags'])]
+    public function updateTagChecksOnlyOtherTags(string $path): void
+    {
+        Route::apiResource('resource/tags', TagController::class);
+        $existing = Tag::factory()->create(['name' => 'First']);
+        $tag = Tag::factory()->create(['name' => 'Second']);
+
+        $this->putJson("$path/$tag->tag_id", ['name' => 'Second'])
+            ->assertStatus(HttpCodes::HTTP_OK);
+        $this->putJson("$path/$tag->tag_id", ['name' => $existing->name])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['name']);
+        $this->assertDatabaseHas(Tag::TABLE_NAME, ['tag_id' => $tag->tag_id, 'name' => 'Second']);
     }
 }

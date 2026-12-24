@@ -4,7 +4,7 @@ title: Database Schema
 description: The b_-prefixed tables created by the package migrations, their keys, unique constraints, indexes, and foreign-key cascade behaviour.
 resource: database/migrations/2024_10_07_000000_create_bibliotecha_tables.php
 tags: [data, schema, migrations]
-timestamp: 2026-12-23T10:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # Database Schema
@@ -115,13 +115,25 @@ package's aliases whoever wrote them. Rows holding a value the package never
 wrote are left untouched in both directions.
 
 A third migration, `2026_12_23_000000_index_annotation_references.php`, adds the
-index `b_annotations_reference_index` on `(reference_id, reference_type)`. The
-queries behind `$paragraph->annotations` and `$sentence->annotations` filter on
+index `b_annotations_reference_id_reference_type_index` on
+`(reference_id, reference_type)`. Laravel generates the name, as for all other
+indexes of the package, so the name contains the table prefix of a connection
+that sets `prefix_indexes`. PostgreSQL needs a different index name for each
+prefix in a schema, and SQLite in a database file. Do not name an index in a
+migration. The queries behind `$paragraph->annotations` and `$sentence->annotations` filter on
 these two columns, and without the index each one reads the whole table. The
 migration that creates the table does not declare the index, because installed
 hosts do not run that migration again. A fresh install runs all the migrations,
 so every host gets the same schema. `down()` drops the index and does not change
 the rows.
+
+A fourth migration, `2026_12_24_000000_index_book_author.php`, adds an index on
+`b_books.author_id` on PostgreSQL and SQLite. `$author->books` and the cascade
+from an author filter on this column, and the unique index of the table starts
+with `title`. MySQL and MariaDB create an index for each foreign key. An explicit
+index would replace it there, and the database would then refuse to drop the
+explicit one, so the migration changes nothing on these two. It also adds
+nothing when the host has its own index on the column.
 
 ## Composite primary keys
 
@@ -149,6 +161,11 @@ migration creates several tables, drop them in the reverse of the create order.
 
 # Citations
 
+- Verified 2026-12-24 by execution on MariaDB 11.8 and PostgreSQL 17 — an
+  installed schema with rows gets the annotation index from `migrate`, the index
+  on `b_books.author_id` appears on PostgreSQL only, a rollback of two steps
+  restores the earlier indexes and keeps the rows, and two installs with
+  different prefixes migrate in one database.
 - Verified 2026-09-08 by execution — `ForeignKeyConstraintTest` deletes through
   the query builder, not Eloquent, and the database removes the book's
   chapters, paragraphs, and sentences, removes an author's books, series,

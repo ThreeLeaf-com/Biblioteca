@@ -127,9 +127,11 @@ Primary keys are UUIDs named after the entity — `author_id`, `book_id`,
 
 For `Author`, `Publisher`, `Series`, `Book`, `Chapter`, `Paragraph`, and
 `Sentence` the id is **deterministic**: it is a UUID v5 hashed from the row's own
-identifying fields, so the same content always yields the same id. That makes
-re-imports idempotent, but it also means two authors with the same first and
-last name collide on the primary key. The remaining models get their key from
+identifying fields. That makes re-imports idempotent as long as no record is
+renamed; look records up by their fields if yours can be. It also means that two
+authors with the same first and last name collide on the primary key. An id does
+not change when you rename the record. A new record with the old name of a
+renamed one gets a different id. The remaining models get their key from
 Laravel's `HasUuids`, which is time-ordered rather than random — do not treat any
 of these ids as unguessable. See
 [UUID Identifiers](../knowledge/features/uuid-identifiers.md).
@@ -283,9 +285,22 @@ morphs are unaffected.
 
 Run the migrations after the upgrade. One migration adds an index to
 `b_annotations`, so that reading the annotations of a paragraph or a sentence no
-longer reads the whole table. It does not change your data. On a very large
-table the database needs time to build the index, so run the migration in a
+longer reads the whole table. A second one adds an index on the author of a book
+on PostgreSQL and SQLite. They do not change your data. On a very large table
+the database needs time to build an index, so run the migrations in a
 maintenance window if that matters to you.
+
+Check these changes in your own code and API clients:
+
+- `$author->books` returns the author's books. Before, it was always empty. In
+  the same way, `$author->books()->update([...])` and `->delete()` now change or
+  delete the author's books.
+- The author endpoints list the IDs of the author's books in `books`. The
+  `author` object in book and series responses has no `books` key any more;
+  before, it was always `[]`.
+- If you build an `AuthorResource` yourself, load the `books` relation first.
+  Without it, the resource has no `books` key.
+- A duplicate tag, paragraph or sentence is a `422`. Before, it was a `500`.
 
 ### Upgrading from 2.x to 3.0.0
 
@@ -417,6 +432,9 @@ any other name, an update that keeps the record's own unique key fails as a
 duplicate of itself. The package controllers need the plain key, not a bound
 model.
 
+`Route::apiResource()` also registers `PATCH`. The form requests validate it like
+a `PUT`: send all required fields, not only the changed ones.
+
 ### Option B — include the example file
 
 ```php
@@ -491,7 +509,7 @@ you need different behaviour.
 destroy routes bind `{tag_id}` rather than `{genre_id}`. The value is still the
 genre id.
 
-**OpenAPI docs are stale.** They regenerate on `composer install`, not on
-`composer update` — the generator is wired to Composer's `post-install-cmd`
-hook only. See
+**OpenAPI docs are stale.** In a checkout of this package they regenerate on
+`composer install` and on `composer update`. Composer does not run these hooks
+for a package that your application installs. See
 [OpenAPI Generation](../knowledge/features/openapi-generation.md).

@@ -64,6 +64,7 @@ class AuthorControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK);
         $this->assertCount(2, DB::getQueryLog());
+        $this->assertStringStartsWith('select "book_id", "author_id" from', DB::getQueryLog()[1]['query']);
         $booksByAuthor = $response->collect('data')->pluck('books', 'author_id');
         $this->assertEqualsCanonicalizing($bookIds->all(), $booksByAuthor[$author->author_id]);
         $this->assertSame([$otherBook->book_id], $booksByAuthor[$otherBook->author_id]);
@@ -92,6 +93,7 @@ class AuthorControllerTest extends TestCase
             $response->assertJsonFragment([$field => $value]);
         }
 
+        $response->assertJsonPath('data.books', []);
         $this->assertDatabaseHas(Author::TABLE_NAME, $data);
     }
 
@@ -154,6 +156,22 @@ class AuthorControllerTest extends TestCase
         $response->assertJson($expectedData);
 
         $this->assertDatabaseHas(Author::TABLE_NAME, $updatedData);
+    }
+
+    /**
+     * {@link AuthorController::update()} lists the IDs of the author's books.
+     * @see {@link AuthorResource::toArray()}
+     */
+    #[Test]
+    public function updateAuthorWithBooks(): void
+    {
+        $author = Author::factory()->create();
+        $book = Book::factory()->for($author)->create();
+
+        $response = $this->putJson(route('authors.update', $author), ['first_name' => 'Ana', 'last_name' => 'Silva']);
+
+        $response->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.books', [$book->book_id]);
     }
 
     /**
