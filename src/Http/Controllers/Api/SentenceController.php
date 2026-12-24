@@ -31,8 +31,15 @@ class SentenceController extends Controller
                 response: 200,
                 description: 'Successful operation',
                 content: new OA\JsonContent(
-                    type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/SentenceResource'),
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/SentenceResource'),
+                        ),
+                    ],
+                    type: 'object',
                 ),
             ),
         ],
@@ -63,7 +70,11 @@ class SentenceController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Sentence created successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/SentenceResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SentenceResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
@@ -102,7 +113,11 @@ class SentenceController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(ref: '#/components/schemas/SentenceResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SentenceResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Sentence not found'),
         ],
@@ -143,7 +158,11 @@ class SentenceController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Sentence updated successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/SentenceResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SentenceResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Sentence not found'),
             new OA\Response(response: 422, description: 'Validation failed'),

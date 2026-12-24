@@ -32,8 +32,15 @@ class BookController extends Controller
                 response: 200,
                 description: 'Successful operation',
                 content: new OA\JsonContent(
-                    type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/BookResource'),
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/BookResource'),
+                        ),
+                    ],
+                    type: 'object',
                 ),
             ),
         ],
@@ -60,7 +67,11 @@ class BookController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Book created successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/BookResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/BookResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
@@ -95,7 +106,11 @@ class BookController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(ref: '#/components/schemas/BookResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/BookResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Book not found'),
         ],
@@ -131,7 +146,11 @@ class BookController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Book updated successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/BookResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/BookResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Book not found'),
             new OA\Response(response: 422, description: 'Validation failed'),
@@ -201,7 +220,21 @@ class BookController extends Controller
             content: new OA\JsonContent(ref: '#/components/schemas/BookTagRequest'),
         ),
         responses: [
-            new OA\Response(response: 200, description: 'Tags added successfully'),
+            new OA\Response(
+                response: 200,
+                description: 'Tags added successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    required: ['message'],
+                    properties: [
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            example: 'Tags added successfully',
+                        ),
+                    ],
+                ),
+            ),
             new OA\Response(response: 404, description: 'Book not found'),
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
@@ -238,7 +271,21 @@ class BookController extends Controller
             ),
         ],
         responses: [
-            new OA\Response(response: 200, description: 'Tag removed successfully'),
+            new OA\Response(
+                response: 200,
+                description: 'Tag removed successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    required: ['message'],
+                    properties: [
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            example: 'Tag removed successfully',
+                        ),
+                    ],
+                ),
+            ),
             new OA\Response(response: 404, description: 'Book or tag not found'),
         ],
     )]
@@ -284,6 +331,7 @@ class BookController extends Controller
                 description: 'Genres added successfully',
                 content: new OA\JsonContent(
                     type: 'object',
+                    required: ['message'],
                     properties: [
                         new OA\Property(
                             property: 'message',
@@ -335,6 +383,7 @@ class BookController extends Controller
                 description: 'Genre removed successfully',
                 content: new OA\JsonContent(
                     type: 'object',
+                    required: ['message'],
                     properties: [
                         new OA\Property(
                             property: 'message',

@@ -116,6 +116,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `subtitle` instead of `name`. `ChapterResource` has no `figures`. The responses
   themselves did not change.
   ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
+- **OpenAPI: the document describes the real responses.** The API itself did not
+  change. If you generate a client from the document, generate it again: the
+  types of the responses change.
+  - A resource or a list of resources is in `data`, as the API returns it.
+  - Each resource schema lists the keys that are always present as `required`,
+    and marks the values that can be null. The description of every other key
+    says when it is present. The package endpoints never load `books` of a tag,
+    genre or publisher, `chapters` of a book, `paragraphs` of a chapter,
+    `sentences` of a paragraph, or `reference` of an annotation.
+  - The two endpoints for the tags of a book describe their `message`.
+  - The numbers of chapters, paragraphs and sentences are an integer or a string
+    of digits: a create or an update can return a string if the request sent one.
+  - `number_in_series` in the body of a book says that the value is not stored.
+  ([#75](https://github.com/ThreeLeaf-com/Biblioteca/issues/75))
 
 ## [3.0.4] - 2026-11-07
 

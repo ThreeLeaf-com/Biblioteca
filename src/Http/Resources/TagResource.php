@@ -14,6 +14,7 @@ use ThreeLeaf\Biblioteca\Models\Tag;
  */
 #[OA\Schema(
     schema: 'TagResource',
+    required: ['tag_id', 'name'],
     properties: [
         new OA\Property(
             property: 'tag_id',
@@ -26,7 +27,7 @@ use ThreeLeaf\Biblioteca\Models\Tag;
             property: 'books',
             type: 'array',
             items: new OA\Items(ref: '#/components/schemas/BookResource'),
-            description: 'Books associated with this tag',
+            description: 'Books associated with this tag. The package endpoints do not return this key. It is present only when the host application has loaded the relation',
         ),
     ],
 )]

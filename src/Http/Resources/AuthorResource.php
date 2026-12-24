@@ -15,6 +15,7 @@ use ThreeLeaf\Biblioteca\Models\Author;
 #[OA\Schema(
     title: 'AuthorResource',
     description: 'Author resource representation',
+    required: ['author_id', 'first_name', 'last_name', 'biography', 'author_image_url'],
     properties: [
         new OA\Property(
             property: 'author_id',
@@ -39,6 +40,7 @@ use ThreeLeaf\Biblioteca\Models\Author;
             type: 'string',
             description: 'Short biography of the author',
             example: 'John Doe is an accomplished author known for his contributions to modern literature.',
+            nullable: true,
         ),
         new OA\Property(
             property: 'author_image_url',
@@ -46,6 +48,7 @@ use ThreeLeaf\Biblioteca\Models\Author;
             format: 'url',
             description: 'URL to the author\'s profile image',
             example: 'https://example.com/images/authors/johndoe.jpg',
+            nullable: true,
         ),
         new OA\Property(
             property: 'books',
