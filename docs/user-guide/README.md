@@ -53,10 +53,11 @@ configuration file.
   [security fixes of 2026-12-17](https://www.php.net/archive/2026.php#2026-12-17-1).
   On an older release or PHP 8.2, Composer does not install this version. It can
   select an older version of the package instead.
-- Laravel 12 or Laravel 13
+- Laravel 13.32 or later in Laravel 13. Older releases can fail on a PHP 8.6
+  deprecation in Laravel itself. On Laravel 12, use version `^2.3`
 - A PDO-capable database
 
-Version 2.1.0 and later support Laravel 12 and 13. Version 2.0.0 supports
+Versions 2.1.0 to 2.3.0 support Laravel 12 and 13. Version 2.0.0 supports
 Laravel 12 only. For Laravel 10, use version `^1.0`.
 
 ## Installation
@@ -245,7 +246,7 @@ you have registered one, or the package's own. Anything else throws
 The API also rejects a `reference_id` that is not a real row in the matching
 table.
 
-The check runs when the reference is *read* as well as written, so a row holding
+The check runs when the reference is _read_ as well as written, so a row holding
 something impermissible raises rather than resolving.
 
 #### What gets stored
@@ -265,53 +266,176 @@ consequences worth knowing:
   provider's `boot()`**, yours wins — package providers boot first, and the last
   registration takes precedence — and your alias is what gets stored, so your own
   relations keep working. Registering from `register()` or `bootstrap/app.php`
-  runs *before* this package and does **not** win.
+  runs _before_ this package and does **not** win.
 - **Do not use `b_paragraphs` or `b_sentences` for your own models.** The package
   claims those names, and Laravel does not report a collision. If you already
   use one, `Paragraph::getMorphClass()` falls back to the class name, the data
   migration then writes `b_paragraphs` anyway, and reads of those rows resolve to
-  *your* model — which is not a permitted reference type, so previously working
+  _your_ model — which is not a permitted reference type, so previously working
   annotations start throwing `InvalidReferenceTypeException`. Check before you
   upgrade.
 - **The morph map is application-global.** It changes `getMorphClass()` for
   `Paragraph` and `Sentence` everywhere, not just in `b_annotations` — see the
   upgrade section.
 
-The package does *not* call `Relation::enforceMorphMap()`, so no
+The package does _not_ call `Relation::enforceMorphMap()`, so no
 `requireMorphMap()` flag is set on your application and your other unmapped
 morphs are unaffected.
 
-### Upgrading from 3.0.x
+### Upgrading from 2.x to 3.1.0
 
-Run the migrations after the upgrade. One migration adds an index to
-`b_annotations`, so that reading the annotations of a paragraph or a sentence no
-longer reads the whole table. A second one adds an index on the author of a book
-on PostgreSQL and SQLite. They do not change your data. On a very large table
-the database needs time to build an index, so run the migrations in a
-maintenance window if that matters to you.
+Packagist offers no 3.0.x version, so this is the step from 2.3.0 to 3.1.0. It
+covers every change since 2.3.0. From 2.2.0 or earlier, also read the entries for
+your later 2.x versions in the [changelog](../../CHANGELOG.md), and from 2.1.0 or
+earlier [this section](#upgrading-from-210-or-earlier). The Git tags 2.3.1 and 2.3.2
+are not on Packagist and contain 3.0.x code. If you installed one of them from
+Git, or a 3.0.x version, the morph alias steps below are already done.
 
-Check these changes in your own code and API clients:
+#### 1. Prepare the application
 
-- `$author->books` returns the author's books. Before, it was always empty. In
-  the same way, `$author->books()->update([...])` and `->delete()` now change or
-  delete the author's books.
-- The author endpoints list the IDs of the author's books in `books`. The
-  `author` object in book and series responses has no `books` key any more;
-  before, it was always `[]`.
-- If you build an `AuthorResource` yourself, load the `books` relation first.
-  Without it, the resource has no `books` key.
-- A duplicate tag, paragraph or sentence is a `422`. Before, it was a `500`.
+1. Update PHP to a release that the package accepts; see
+   [Requirements](#requirements).
+2. Update the application to Laravel 13.32 or later. Version 2.3.0 supports Laravel 12 and
+   13, so you can do this first and keep 2.3.0 during that step.
+3. Read [Morph aliases](#morph-aliases) below, and check your morph map and your
+   own polymorphic tables.
+4. Back up the database.
 
-### Upgrading from 2.x to 3.0.0
+#### 2. Update the package and migrate
+
+A constraint such as `^2.3` does not select 3.1.0. Change it:
+
+```bash
+php artisan down
+composer require "threeleaf/biblioteca:^3.1"
+php artisan migrate --force
+php artisan up
+```
+
+Use maintenance mode also for small tables. Until the migrations have run, the new
+code finds no annotation of a paragraph or a sentence, and gives no error.
+
+Composer also installs `symfony/uid` and `ramsey/uuid` if you do not have them.
+A Laravel application already has both.
+
+Three migrations run:
+
+| Migration                                            | What it does                                                                                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `2026_09_06_000000_alias_annotation_reference_types` | Rewrites `b_annotations.reference_type` from the class name to the morph alias                     |
+| `2026_12_23_000000_index_annotation_references`      | Adds an index to `b_annotations`, so that reading annotations no longer reads the whole table      |
+| `2026_12_24_000000_index_book_author`                | Adds an index on the author of a book on PostgreSQL and SQLite. MySQL and MariaDB already have one |
+
+On very large tables this takes time: the first one is one `UPDATE` for each class,
+and the others build an index.
+
+#### 3. Check your PHP code
+
+- **Annotations:** `reference_type` holds `b_paragraphs` or `b_sentences`, not a
+  class name, and `Annotation::REFERENCE_TYPES` is an `alias => class` map. Code
+  that compares class names stops matching without an error. See
+  [Morph aliases](#morph-aliases).
+- **`$author->books` returns the author's books.** Before, it was always empty.
+  In the same way, `$author->books()->update([...])` and `->delete()` matched
+  nothing before, and **now change or delete the author's books**.
+- **`AuthorResource`** has a `books` key only when the relation is loaded, for
+  example with `$author->load('books')`.
+- **Numbers are integers.** `chapter_number` of a `Chapter`, `paragraph_number`
+  of a `Paragraph` and `sentence_number` of a `Sentence` are cast. After
+  `$chapter->chapter_number = '7'`, reading it gives `7`, not `'7'`.
+- **IDs of renamed records.** A new author, publisher, series, book, chapter,
+  paragraph or sentence that has the old name or number of a renamed record gets
+  another ID. Before, the insert failed. Code that computes an ID from the fields
+  must look up the record by its fields instead. Each create reads the primary
+  key one more time.
+- **`SeriesService`** links books with batched inserts and no longer calls
+  `Series::attachBook()`. An override of that method is not used there.
+- **Your own subclasses of the package:** the controllers have two new protected
+  methods, `findByUrlId()` and `requireUuid()`, and `SeriesController::store()`
+  uses `SeriesService`. The form requests of books, series, chapters, paragraphs,
+  sentences and tags have unique rules and, except for tags, a `messages()`
+  method. `BookRequest` has no rule for `number_in_series`. If you override
+  `rules()`, `messages()` or `store()`, compare your method with the new one.
+- **The message of `InvalidReferenceTypeException`** has a new text.
+
+#### 4. Check your API clients
+
+Requests that got a success answer before and can now fail:
+
+| Request                                                                                                                                                                 | 2.3.0                                                                           | 3.1.0                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| An ID in the URL without hyphens                                                                                                                                        | The record on PostgreSQL and on MariaDB 10.7 or later with the `mariadb` driver | `404` on every database                                                                   |
+| `author_id` or `publisher_id` of a book without hyphens                                                                                                                 | Accepted on the same databases                                                  | `422`                                                                                     |
+| `GET chapters?bookId=...` with a value that is not a UUID with hyphens                                                                                                  | Usually an empty list                                                           | `422`                                                                                     |
+| The same ID two times in `book_ids` of a series                                                                                                                         | Accepted: `PUT` linked it one time, `POST` ignored `book_ids`                   | `422`                                                                                     |
+| An update of a book, series, chapter, paragraph, sentence or tag that keeps its own unique values, on your own route whose parameter is not `<entity>_id` or `<entity>` | `200`                                                                           | `422`, as a duplicate of itself. [Rename the parameter](#option-a--write-your-own-routes) |
+| More than 1,000 `book_ids`                                                                                                                                              | Accepted                                                                        | `422`                                                                                     |
+
+Responses that change:
+
+| Response                                                                   | 2.3.0                            | 3.1.0                                                                   |
+| -------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `books` of an author, in the author endpoints                              | Always `[]`                      | The IDs of the author's books                                           |
+| `books` of the `author` object in a book or a series                       | Always `[]`                      | No such key                                                             |
+| `reference_type` of an annotation                                          | A class name                     | `b_paragraphs` or `b_sentences`. Requests can still send the class name |
+| The number of a chapter, paragraph or sentence after a create or an update | A string if the request sent one | An integer                                                              |
+| `POST series`                                                              | Ignored `book_ids`               | Links the books, and returns `author` and `books`                       |
+
+Requests that failed before and now have another answer:
+
+| Request                                                       | 2.3.0                              | 3.1.0 |
+| ------------------------------------------------------------- | ---------------------------------- | ----- |
+| A duplicate book, series, chapter, paragraph, sentence or tag | `500`                              | `422` |
+| An update that keeps the name of its own author or publisher  | `422`, or `500` on resource routes | `200` |
+| A create with the old name or number of a renamed record      | `500`                              | `201` |
+| An ID in the URL that is not a UUID                           | `404`, or `500` on PostgreSQL      | `404` |
+| An ID in the body that is not a UUID, or an array             | `422` or `500`                     | `422` |
+
+`number_in_series` in the body of a book was checked but never stored. It is now
+ignored like every unknown field; the `book_ids` of a series set the order.
+
+**A stored key that is not a UUID** can exist if your application wrote it to a
+database that keeps keys as text. The lists still show such a record, but the
+endpoints for one record answer `404`.
+
+**OpenAPI:** the package now has PHP attributes instead of docblock annotations,
+and the document describes the real responses. If you generate a client from it,
+generate it again.
+
+#### 5. If you must go back
+
+Roll back the three migrations **before** you install 2.3.0 again. `--step` counts
+the migrations of the whole application, so first run `php artisan migrate:status`
+and check that these three are the last ones that ran. If newer migrations of your
+own ran after them, `--step=3` would roll back those instead: restore the backup,
+or roll back your own migrations first. If the three are the last ones, use:
+
+```bash
+php artisan down
+php artisan migrate:rollback --step=3 --force
+composer require "threeleaf/biblioteca:^2.3"
+php artisan up
+```
+
+**If you came from a 3.0.x version,** use `--step=2`, not `--step=3`, and then
+require the version that you had, not 2.3.0. Only the two index migrations are new
+for you. Version 3.0.x needs the morph alias migration: without it, the
+annotations of a paragraph or a sentence do not load.
+
+Without `--step`, Laravel rolls back the whole last batch. Do not run 3.1.0 with
+the first migration rolled back: the code would write and query aliases, but the
+rows would hold class names, and `$paragraph->annotations()` would return
+nothing without an error. If you gave either alias to a model of your own, do not
+roll that migration back at all: `down()` restores those rows as the package's
+class.
+
+#### Morph aliases
 
 **Before you upgrade**, confirm your own `Relation::morphMap()` does not already
 use the names `b_paragraphs` or `b_sentences`. If it does, rename your entries
 first — the package claims both, and the collision is silent.
 
-Then run the migrations. A data migration rewrites
-`b_annotations.reference_type` from the class name to the alias.
-
-#### Your own polymorphic tables may also be affected
+##### Your own polymorphic tables may also be affected
 
 `Relation::morphMap()` is application-global. After the upgrade,
 `(new Paragraph)->getMorphClass()` returns `b_paragraphs` **everywhere**, not
@@ -327,10 +451,12 @@ UPDATE comments SET commentable_type = 'b_paragraphs'
  WHERE commentable_type = 'ThreeLeaf\Biblioteca\Models\Paragraph';
 ```
 
-If you registered your own alias for either model, the data migration writes
-*your* alias rather than the package's, so `b_annotations` needs nothing further.
+On MySQL and MariaDB, write each backslash two times.
 
-#### Audit your own code, because this change breaks silently
+If you registered your own alias for either model, the data migration writes
+_your_ alias rather than the package's, so `b_annotations` needs nothing further.
+
+##### Audit your own code, because this change breaks silently
 
 Nothing throws; comparisons simply stop matching. Start with:
 
@@ -365,20 +491,11 @@ search index, export, or downstream store that already persisted
 `reference_type`.
 
 API clients that send a class name keep working — the value is normalized to the
-alias on the way in — but any client *asserting* on `reference_type` in a
+alias on the way in — but any client _asserting_ on `reference_type` in a
 response has to be updated.
 
 Rows holding a value the package never wrote are left alone by the migration.
 See the audit query below.
-
-On a very large `b_annotations`, note that the migration is a single unchunked
-`UPDATE` per class; run it in a maintenance window if that matters to you.
-
-**Rolling back is for downgrading to 2.x.** Do not roll this migration back
-while still running 3.0.0: the code would keep writing and querying aliases
-against rows restored to class names, and `$paragraph->annotations()` would
-silently return nothing. If you repointed either alias at a model of your own, do
-not roll it back at all — `down()` restores those rows as the package's class.
 
 ### Upgrading from 2.1.0 or earlier
 
@@ -392,10 +509,11 @@ SELECT reference_type, COUNT(*) AS total
  GROUP BY reference_type;
 ```
 
-Every row should hold `b_paragraphs` or `b_sentences` — or an alias or subclass
-you recognise. Anything else was not written by this package. On 3.0.0 the data
-migration has already rewritten the class names it recognised, so a row still
-naming a class is one it did not recognise.
+Before the upgrade, a legitimate row holds the class name of `Paragraph` or
+`Sentence`. After it, the row holds `b_paragraphs` or `b_sentences`: the data
+migration rewrites the class names that it recognises, so a row that still names a
+class is one that it did not recognise. Aliases and subclasses of your own are
+legitimate too. Anything else was not written by this package.
 
 Nothing is cleaned up for you. That is deliberate: an automatic sweep cannot
 distinguish a hostile row from a legitimate one whose morph map simply is not
@@ -415,6 +533,10 @@ The package ships an example route file at
 `vendor/threeleaf/biblioteca/routes/api.php` with full CRUD routes for eleven
 entities plus an aggregate `GET library` endpoint. See
 [REST Endpoints](../knowledge/api/rest-endpoints.md) for the complete list.
+
+Send `Accept: application/json` with every request. Without it, Laravel can
+answer a validation error with a redirect instead of a `422`, also for
+`GET chapters?bookId=...`.
 
 ### Option A — write your own routes
 
@@ -454,7 +576,7 @@ Combined with cascading deletes, an exposed `DELETE authors/{author_id}` will
 remove an author's entire library.
 
 Validation is not authorization: a well-formed payload from an anonymous caller
-is still accepted. And validation covers request *bodies* — the routes that take
+is still accepted. And validation covers request _bodies_ — the routes that take
 only path parameters look up the record, which reports a missing
 row but nothing about who asked.
 

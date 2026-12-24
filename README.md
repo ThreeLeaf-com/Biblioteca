@@ -5,7 +5,6 @@ complex data, including authors, books, chapters, paragraphs, sentences, notes, 
 
 [![Latest Stable Version](https://poser.pugx.org/threeleaf/biblioteca/v/stable)](https://packagist.org/packages/threeleaf/biblioteca)
 [![GitHub last commit](https://img.shields.io/github/last-commit/ThreeLeaf-com/Biblioteca)](https://github.com/ThreeLeaf-com/Biblioteca/commits/main)
-[![Build Status](https://github.com/ThreeLeaf-com/Biblioteca/actions/workflows/tests.yaml/badge.svg?branch=main)](https://github.com/ThreeLeaf-com/Biblioteca/actions)
 ![Coverage](./public/images/coverage-badge.svg)
 [![PHP Version](https://img.shields.io/packagist/php-v/threeleaf/biblioteca)](https://packagist.org/packages/threeleaf/biblioteca)
 [![License](https://poser.pugx.org/threeleaf/biblioteca/license)](https://packagist.org/packages/threeleaf/biblioteca)
@@ -39,26 +38,31 @@ The Biblioteca Model library includes the following data models:
 ## Requirements
 
 - **PHP**: `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1`. These are the releases of 2026-12-17 or later, which contain [security fixes](https://www.php.net/archive/2026.php#2026-12-17-1). On an older PHP release or PHP 8.2, Composer does not install this version. It can select an older version of the package instead.
-- **Laravel**: ^12.0 || ^13.0
+- **Laravel**: ^13.32. On Laravel 12, Composer does not install this version; use version ^2.3.
 
 ## Installation
 
 1. Install the package via Composer:
 
-   ```bash
-   composer require threeleaf/biblioteca
-   ```
-   
-   **Note**: Version 2.1.0+ supports Laravel 12 and 13. Version 2.0.0 supports Laravel 12 only.
-   For Laravel 10 compatibility, use version ^1.0.
+    ```bash
+    composer require threeleaf/biblioteca
+    ```
 
-   Laravel discovers the service provider. The package has no configuration file to publish.
+    | Laravel | Version of this package      |
+    | ------- | ---------------------------- |
+    | 13      | `^3.1`                       |
+    | 12      | `^2.3` (also for Laravel 13) |
+    | 10      | `^1.0`                       |
+
+    To upgrade from 2.x, first read [the upgrade notes](docs/user-guide/README.md#upgrading-from-2x-to-310).
+
+    Laravel discovers the service provider. The package has no configuration file to publish.
 
 2. Run migrations to create the necessary database tables:
 
-   ```bash
-   php artisan migrate
-   ```
+    ```bash
+    php artisan migrate
+    ```
 
 **SQLite:** keep `foreign_key_constraints` set to `true` on the connection in `config/database.php`:
 
@@ -155,7 +159,7 @@ If you would like to use the Biblioteca project's [api.php](routes/api.php) file
 routes into your own project by adding the following line to your project's `api.php` file:
 
 ```php
-require base_path('vendor/threeleaf/biblioteca/routes/api.php'); 
+require base_path('vendor/threeleaf/biblioteca/routes/api.php');
 ```
 
 ## Database Migrations
