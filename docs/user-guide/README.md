@@ -53,7 +53,9 @@ configuration file.
   [security fixes of 2026-12-17](https://www.php.net/archive/2026.php#2026-12-17-1).
   On an older release or PHP 8.2, Composer does not install this version. It can
   select an older version of the package instead.
-- Laravel 13. On Laravel 12, use version `^2.3`
+- Laravel 13. On Laravel 12, use version `^2.3`. On PHP 8.6, use Laravel 13.32
+  or later: older releases fail on a PHP 8.6 deprecation in Laravel itself, and
+  Composer does not refuse that combination
 - A PDO-capable database
 
 Versions 2.1.0 to 2.3.0 support Laravel 12 and 13. Version 2.0.0 supports
@@ -294,7 +296,7 @@ Git, or a 3.0.x version, the morph alias steps below are already done.
 
 1. Update PHP to a release that the package accepts; see
    [Requirements](#requirements).
-2. Update the application to Laravel 13. Version 2.3.0 supports Laravel 12 and
+2. Update the application to Laravel 13, and on PHP 8.6 to 13.32 or later. Version 2.3.0 supports Laravel 12 and
    13, so you can do this first and keep 2.3.0 during that step.
 3. Read [Morph aliases](#morph-aliases) below, and check your morph map and your
    own polymorphic tables.
