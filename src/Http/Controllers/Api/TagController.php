@@ -65,7 +65,7 @@ class TagController extends Controller
                 description: 'Tag created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/TagResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(TagRequest $request)
@@ -146,6 +146,7 @@ class TagController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/TagResource'),
             ),
             new OA\Response(response: 404, description: 'Tag not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(TagRequest $request, string $tag_id): TagResource

@@ -65,7 +65,7 @@ class SentenceController extends Controller
                 description: 'Sentence created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/SentenceResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(SentenceRequest $request)
@@ -146,6 +146,7 @@ class SentenceController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/SentenceResource'),
             ),
             new OA\Response(response: 404, description: 'Sentence not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(SentenceRequest $request, string $sentence_id): SentenceResource

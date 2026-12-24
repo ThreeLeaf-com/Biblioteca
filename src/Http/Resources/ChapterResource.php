@@ -66,12 +66,6 @@ use ThreeLeaf\Biblioteca\Models\Chapter;
             items: new OA\Items(ref: '#/components/schemas/ParagraphResource'),
             description: 'Paragraphs in this chapter',
         ),
-        new OA\Property(
-            property: 'figures',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/FigureResource'),
-            description: 'Figures in this chapter',
-        ),
     ],
 )]
 class ChapterResource extends JsonResource

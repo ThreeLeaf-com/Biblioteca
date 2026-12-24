@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use OpenApi\Attributes as OA;
 use ThreeLeaf\Biblioteca\Constants\BibliotecaConstants;
+use ThreeLeaf\Biblioteca\Traits\DerivesUuidKey;
 use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 
 /**
@@ -108,6 +109,7 @@ use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 class Book extends Model
 {
     use HasUuids;
+    use DerivesUuidKey;
     use HasFactory;
 
     public const TABLE_NAME = BibliotecaConstants::TABLE_PREFIX . 'books';

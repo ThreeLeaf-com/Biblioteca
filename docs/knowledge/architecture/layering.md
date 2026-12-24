@@ -4,7 +4,7 @@ title: Layering
 description: The controller, service, repository, and model layers of the package, and which entities pass through each.
 resource: src/Services/ChapterService.php
 tags: [architecture, layering, eloquent]
-timestamp: 2026-09-04T00:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # Layering
@@ -83,6 +83,9 @@ registers no explicit bindings.
 ## Cross-cutting traits
 
 - [`Equals`](../../../src/Traits/Equals.php) — value comparison for models.
+- [`DerivesUuidKey`](../../../src/Traits/DerivesUuidKey.php) — the key of a new
+  record in the seven models that derive it. See
+  [UUID Identifiers](/features/uuid-identifiers.md).
 - [`HasCompositeKey`](../../../src/Traits/HasCompositeKey.php) — save and update
   support for a primary key made of several columns. Used by `SeriesBook` only,
   which extends `Model`. `BookTag` and `BookGenre` extend Laravel's `Pivot`

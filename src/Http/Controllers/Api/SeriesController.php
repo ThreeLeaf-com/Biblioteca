@@ -51,7 +51,7 @@ class SeriesController extends Controller
     )]
     public function index(): ResourceCollection
     {
-        $series = Series::with(['author.books:book_id,author_id', 'books'])->get();
+        $series = Series::with(['author', 'books'])->get();
 
         return SeriesResource::collection($series);
     }

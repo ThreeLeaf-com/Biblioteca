@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use OpenApi\Attributes as OA;
 use ThreeLeaf\Biblioteca\Constants\BibliotecaConstants;
+use ThreeLeaf\Biblioteca\Traits\DerivesUuidKey;
 use ThreeLeaf\Biblioteca\Traits\Equals;
 use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 
@@ -73,6 +74,7 @@ use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 class Chapter extends Model
 {
     use HasUuids;
+    use DerivesUuidKey;
     use HasFactory;
     use Equals;
 

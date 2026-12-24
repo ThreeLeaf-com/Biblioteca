@@ -3,7 +3,9 @@
 namespace ThreeLeaf\Biblioteca\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use ThreeLeaf\Biblioteca\Http\Requests\Concerns\ReadsUuidInput;
 use ThreeLeaf\Biblioteca\Models\Tag;
 
 /**
@@ -20,6 +22,8 @@ use ThreeLeaf\Biblioteca\Models\Tag;
 )]
 class TagRequest extends FormRequest
 {
+    use ReadsUuidInput;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -38,7 +42,17 @@ class TagRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'bail',
+                'required',
+                'string',
+                'max:255',
+                /* The package routes name the parameter tag_id; Route::apiResource() names it tag. */
+                Rule::unique(Tag::TABLE_NAME)->ignore(
+                    $this->uuidRouteParameter('tag_id') ?? $this->uuidRouteParameter('tag'),
+                    'tag_id'
+                ),
+            ],
         ];
     }
 }

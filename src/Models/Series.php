@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 use ThreeLeaf\Biblioteca\Constants\BibliotecaConstants;
+use ThreeLeaf\Biblioteca\Traits\DerivesUuidKey;
 use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 
 /**
@@ -53,6 +54,7 @@ use ThreeLeaf\Biblioteca\Utils\UuidUtil;
 class Series extends Model
 {
     use HasUuids;
+    use DerivesUuidKey;
     use HasFactory;
 
     public const TABLE_NAME = BibliotecaConstants::TABLE_PREFIX . 'series';
