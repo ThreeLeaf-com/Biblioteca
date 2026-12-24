@@ -14,6 +14,7 @@ use ThreeLeaf\Biblioteca\Models\Series;
  */
 #[OA\Schema(
     schema: 'SeriesResource',
+    required: ['series_id', 'title', 'subtitle', 'description'],
     properties: [
         new OA\Property(
             property: 'series_id',
@@ -32,23 +33,25 @@ use ThreeLeaf\Biblioteca\Models\Series;
             type: 'string',
             example: 'The Complete Cases',
             description: 'Subtitle of the series',
+            nullable: true,
         ),
         new OA\Property(
             property: 'description',
             type: 'string',
             example: 'A captivating series of mystery books.',
             description: 'Description of the series',
+            nullable: true,
         ),
         new OA\Property(
             property: 'author',
-            ref: '#/components/schemas/AuthorResource',
-            description: 'The author associated with the series',
+            allOf: [new OA\Schema(ref: '#/components/schemas/AuthorResource')],
+            description: 'The author associated with the series. Present in series responses; absent from the series of a book',
         ),
         new OA\Property(
             property: 'books',
             type: 'array',
             items: new OA\Items(ref: '#/components/schemas/BookResource'),
-            description: 'Books that are part of this series',
+            description: 'Books that are part of this series. Present in series responses; absent from the series of a book',
         ),
     ],
 )]

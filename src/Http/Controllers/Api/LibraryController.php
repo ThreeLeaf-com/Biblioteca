@@ -26,6 +26,7 @@ class LibraryController extends Controller
                 description: 'An array containing series and book IDs',
                 content: new OA\JsonContent(
                     type: 'object',
+                    required: ['series_ids', 'book_ids'],
                     properties: [
                         new OA\Property(
                             property: 'series_ids',

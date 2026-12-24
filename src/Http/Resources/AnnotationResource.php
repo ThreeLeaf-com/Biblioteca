@@ -18,6 +18,7 @@ use ThreeLeaf\Biblioteca\Models\Paragraph;
  */
 #[OA\Schema(
     schema: 'AnnotationResource',
+    required: ['annotation_id', 'reference_id', 'reference_type', 'content'],
     properties: [
         new OA\Property(
             property: 'annotation_id',
@@ -49,7 +50,7 @@ use ThreeLeaf\Biblioteca\Models\Paragraph;
                 new OA\Schema(ref: '#/components/schemas/ParagraphResource'),
                 new OA\Schema(ref: '#/components/schemas/SentenceResource'),
             ],
-            description: 'The reference to the paragraph or sentence associated with this annotation',
+            description: 'The reference to the paragraph or sentence associated with this annotation. The package endpoints do not return this key. It is present only when the host application has loaded the relation',
         ),
     ],
 )]

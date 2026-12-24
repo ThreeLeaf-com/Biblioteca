@@ -17,6 +17,7 @@ use ThreeLeaf\Biblioteca\Models\Paragraph;
  */
 #[OA\Schema(
     schema: 'ParagraphResource',
+    required: ['paragraph_id', 'chapter_id', 'paragraph_number', 'content'],
     properties: [
         new OA\Property(
             property: 'paragraph_id',
@@ -32,21 +33,22 @@ use ThreeLeaf\Biblioteca\Models\Paragraph;
         ),
         new OA\Property(
             property: 'paragraph_number',
-            type: 'integer',
+            oneOf: [new OA\Schema(type: 'integer'), new OA\Schema(type: 'string', pattern: '^\d+$')],
             example: 1,
-            description: 'Number of the paragraph in the chapter',
+            description: 'Number of the paragraph in the chapter. A string only after a create or an update that sent a string of digits',
         ),
         new OA\Property(
             property: 'content',
             type: 'string',
             example: 'This is the first paragraph of the chapter.',
             description: 'Content of the paragraph',
+            nullable: true,
         ),
         new OA\Property(
             property: 'sentences',
             type: 'array',
             items: new OA\Items(ref: '#/components/schemas/SentenceResource'),
-            description: 'Sentences in this paragraph',
+            description: 'Sentences in this paragraph. The package endpoints do not return this key. It is present only when the host application has loaded the relation',
         ),
     ],
 )]

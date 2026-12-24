@@ -14,6 +14,7 @@ use ThreeLeaf\Biblioteca\Models\Genre;
  */
 #[OA\Schema(
     schema: 'GenreResource',
+    required: ['genre_id', 'name', 'description'],
     properties: [
         new OA\Property(
             property: 'genre_id',
@@ -32,12 +33,13 @@ use ThreeLeaf\Biblioteca\Models\Genre;
             type: 'string',
             example: 'A genre that explores futuristic concepts.',
             description: 'Description of the genre',
+            nullable: true,
         ),
         new OA\Property(
             property: 'books',
             type: 'array',
             items: new OA\Items(ref: '#/components/schemas/BookResource'),
-            description: 'Books associated with this genre',
+            description: 'Books associated with this genre. The package endpoints do not return this key. It is present only when the host application has loaded the relation',
         ),
     ],
 )]

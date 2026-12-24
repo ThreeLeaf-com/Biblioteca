@@ -31,8 +31,15 @@ class TagController extends Controller
                 response: 200,
                 description: 'Successful operation',
                 content: new OA\JsonContent(
-                    type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/TagResource'),
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/TagResource'),
+                        ),
+                    ],
+                    type: 'object',
                 ),
             ),
         ],
@@ -63,7 +70,11 @@ class TagController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Tag created successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/TagResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TagResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
@@ -102,7 +113,11 @@ class TagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(ref: '#/components/schemas/TagResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TagResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Tag not found'),
         ],
@@ -143,7 +158,11 @@ class TagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Tag updated successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/TagResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TagResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Tag not found'),
             new OA\Response(response: 422, description: 'Validation failed'),
