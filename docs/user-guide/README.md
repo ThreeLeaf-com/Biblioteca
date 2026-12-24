@@ -417,9 +417,10 @@ composer require "threeleaf/biblioteca:^2.3"
 php artisan up
 ```
 
-If you came from a 3.0.x version, go back to that version and not to 2.3.0. The
-morph alias migration then belongs to the version that you keep, and only the
-index migrations are new.
+**If you came from a 3.0.x version,** use `--step=2`, not `--step=3`, and then
+require the version that you had, not 2.3.0. Only the two index migrations are new
+for you. Version 3.0.x needs the morph alias migration: without it, the
+annotations of a paragraph or a sentence do not load.
 
 Without `--step`, Laravel rolls back the whole last batch. Do not run 3.1.0 with
 the first migration rolled back: the code would write and query aliases, but the
