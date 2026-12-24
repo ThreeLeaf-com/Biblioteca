@@ -149,17 +149,14 @@ class ComposerRequirementsTest extends TestCase
         $this->assertSame($accepted, Semver::satisfies($version, $constraint), "PHP $version against $constraint.");
     }
 
-    /** Test that the newest version in the changelog is the version of the package, with a date. */
+    /** Test that the newest version in the changelog has a date and is the version of the package. */
     #[Test]
     public function changelogStartsWithTheVersionOfThePackage(): void
     {
         $changelog = file_get_contents(__DIR__ . '/../../CHANGELOG.md');
 
-        $this->assertSame(1, preg_match('/^## \[([^]]+)](?: - (\d{4}-\d\d-\d\d))?$/m', $changelog, $match));
-        if ($match[1] !== 'Unreleased') {
-            $this->assertSame(self::readJson('composer.json')['version'], $match[1]);
-            $this->assertArrayHasKey(2, $match, 'A version in the changelog must have a date.');
-        }
+        $this->assertSame(1, preg_match('/^## \[(?!Unreleased])([^]]+)] - \d{4}-\d\d-\d\d$/m', $changelog, $match));
+        $this->assertSame(self::readJson('composer.json')['version'], $match[1]);
     }
 
     /** Test that the lock file is resolved for a PHP release that the package accepts. */

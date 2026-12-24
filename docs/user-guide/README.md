@@ -54,7 +54,7 @@ configuration file.
   On an older release or PHP 8.2, Composer does not install this version. It can
   select an older version of the package instead.
 - Laravel 13. On Laravel 12, use version `^2.3`. On PHP 8.6, use Laravel 13.32
-  or later: older releases fail on a PHP 8.6 deprecation in Laravel itself, and
+  or later: older releases can fail on a PHP 8.6 deprecation in Laravel itself, and
   Composer does not refuse that combination
 - A PDO-capable database
 
@@ -286,9 +286,9 @@ morphs are unaffected.
 ### Upgrading from 2.x to 3.1.0
 
 Packagist offers no 3.0.x version, so this is the step from 2.3.0 to 3.1.0. It
-covers every change since 2.3.0. From 2.2.0 or earlier, also read
-[Upgrading from 2.1.0 or earlier](#upgrading-from-210-or-earlier) and the entry
-for 2.3.0 in the [changelog](../../CHANGELOG.md). The Git tags 2.3.1 and 2.3.2
+covers every change since 2.3.0. From 2.2.0 or earlier, also read the entries for
+your later 2.x versions in the [changelog](../../CHANGELOG.md), and from 2.1.0 or
+earlier [this section](#upgrading-from-210-or-earlier). The Git tags 2.3.1 and 2.3.2
 are not on Packagist and contain 3.0.x code. If you installed one of them from
 Git, or a 3.0.x version, the morph alias steps below are already done.
 
@@ -307,9 +307,14 @@ Git, or a 3.0.x version, the morph alias steps below are already done.
 A constraint such as `^2.3` does not select 3.1.0. Change it:
 
 ```bash
+php artisan down
 composer require "threeleaf/biblioteca:^3.1"
-php artisan migrate
+php artisan migrate --force
+php artisan up
 ```
+
+Use maintenance mode also for small tables. Until the migrations have run, the new
+code finds no annotation of a paragraph or a sentence, and gives no error.
 
 Composer also installs `symfony/uid` and `ramsey/uuid` if you do not have them.
 A Laravel application already has both.
@@ -322,8 +327,8 @@ Three migrations run:
 | `2026_12_23_000000_index_annotation_references`      | Adds an index to `b_annotations`, so that reading annotations no longer reads the whole table      |
 | `2026_12_24_000000_index_book_author`                | Adds an index on the author of a book on PostgreSQL and SQLite. MySQL and MariaDB already have one |
 
-On very large tables, run them in a maintenance window. The first one is one
-`UPDATE` for each class, and the database needs time to build an index.
+On very large tables this takes time: the first one is one `UPDATE` for each class,
+and the others build an index.
 
 #### 3. Check your PHP code
 
@@ -358,13 +363,14 @@ On very large tables, run them in a maintenance window. The first one is one
 
 Requests that got a success answer before and can now fail:
 
-| Request                                                                | 2.3.0                                                                           | 3.1.0                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------- |
-| An ID in the URL without hyphens                                       | The record on PostgreSQL and on MariaDB 10.7 or later with the `mariadb` driver | `404` on every database |
-| `author_id` or `publisher_id` of a book without hyphens                | Accepted on the same databases                                                  | `422`                   |
-| `GET chapters?bookId=...` with a value that is not a UUID with hyphens | Usually an empty list                                                           | `422`                   |
-| The same ID two times in `book_ids` of a series                        | Linked one time                                                                 | `422`                   |
-| More than 1,000 `book_ids`                                             | Accepted                                                                        | `422`                   |
+| Request                                                                                                                                                                 | 2.3.0                                                                           | 3.1.0                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| An ID in the URL without hyphens                                                                                                                                        | The record on PostgreSQL and on MariaDB 10.7 or later with the `mariadb` driver | `404` on every database                                                                   |
+| `author_id` or `publisher_id` of a book without hyphens                                                                                                                 | Accepted on the same databases                                                  | `422`                                                                                     |
+| `GET chapters?bookId=...` with a value that is not a UUID with hyphens                                                                                                  | Usually an empty list                                                           | `422`                                                                                     |
+| The same ID two times in `book_ids` of a series                                                                                                                         | Accepted: `PUT` linked it one time, `POST` ignored `book_ids`                   | `422`                                                                                     |
+| An update of a book, series, chapter, paragraph, sentence or tag that keeps its own unique values, on your own route whose parameter is not `<entity>_id` or `<entity>` | `200`                                                                           | `422`, as a duplicate of itself. [Rename the parameter](#option-a--write-your-own-routes) |
+| More than 1,000 `book_ids`                                                                                                                                              | Accepted                                                                        | `422`                                                                                     |
 
 Responses that change:
 
@@ -403,8 +409,10 @@ Roll back the three migrations **before** you install 2.3.0 again. While they ar
 the last migrations that ran, use:
 
 ```bash
-php artisan migrate:rollback --step=3
+php artisan down
+php artisan migrate:rollback --step=3 --force
 composer require "threeleaf/biblioteca:^2.3"
+php artisan up
 ```
 
 Without `--step`, Laravel rolls back the whole last batch. Do not run 3.1.0 with
@@ -435,6 +443,8 @@ them and rewrite them yourself:
 UPDATE comments SET commentable_type = 'b_paragraphs'
  WHERE commentable_type = 'ThreeLeaf\Biblioteca\Models\Paragraph';
 ```
+
+On MySQL and MariaDB, write each backslash two times.
 
 If you registered your own alias for either model, the data migration writes
 _your_ alias rather than the package's, so `b_annotations` needs nothing further.
@@ -492,10 +502,11 @@ SELECT reference_type, COUNT(*) AS total
  GROUP BY reference_type;
 ```
 
-Every row should hold `b_paragraphs` or `b_sentences` — or an alias or subclass
-you recognise. Anything else was not written by this package. On 3.0.0 the data
-migration has already rewritten the class names it recognised, so a row still
-naming a class is one it did not recognise.
+Before the upgrade, a legitimate row holds the class name of `Paragraph` or
+`Sentence`. After it, the row holds `b_paragraphs` or `b_sentences`: the data
+migration rewrites the class names that it recognises, so a row that still names a
+class is one that it did not recognise. Aliases and subclasses of your own are
+legitimate too. Anything else was not written by this package.
 
 Nothing is cleaned up for you. That is deliberate: an automatic sweep cannot
 distinguish a hostile row from a legitimate one whose morph map simply is not

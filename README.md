@@ -5,7 +5,6 @@ complex data, including authors, books, chapters, paragraphs, sentences, notes, 
 
 [![Latest Stable Version](https://poser.pugx.org/threeleaf/biblioteca/v/stable)](https://packagist.org/packages/threeleaf/biblioteca)
 [![GitHub last commit](https://img.shields.io/github/last-commit/ThreeLeaf-com/Biblioteca)](https://github.com/ThreeLeaf-com/Biblioteca/commits/main)
-[![Build Status](https://github.com/ThreeLeaf-com/Biblioteca/actions/workflows/tests.yaml/badge.svg?branch=main)](https://github.com/ThreeLeaf-com/Biblioteca/actions)
 ![Coverage](./public/images/coverage-badge.svg)
 [![PHP Version](https://img.shields.io/packagist/php-v/threeleaf/biblioteca)](https://packagist.org/packages/threeleaf/biblioteca)
 [![License](https://poser.pugx.org/threeleaf/biblioteca/license)](https://packagist.org/packages/threeleaf/biblioteca)

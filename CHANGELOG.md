@@ -44,7 +44,7 @@ everything to check, in one place.
   `illuminate/database` and `illuminate/support` `^13.0`, and `symfony/uid`
   `^7.4 || ^8.0` as Laravel 13 does. In an application with Laravel 12, Composer
   does not install this version: use `^2.3`, which supports Laravel 12 and 13. On
-  PHP 8.6, use Laravel 13.32 or later; older releases fail on a deprecation in
+  PHP 8.6, use Laravel 13.32 or later; older releases can fail on a deprecation in
   Laravel itself.
   ([#76](https://github.com/ThreeLeaf-com/Biblioteca/issues/76))
 - **API change: the `author` object in book and series responses has no `books`
@@ -81,6 +81,13 @@ everything to check, in one place.
   set. The ID of a new record is derived from the integer too, so `"+7"` and `7`
   give the same ID.
   ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
+
+- **Behaviour change: your own update routes need a known parameter name.** The
+  unique rules of books, series, chapters (new in 3.0.4), paragraphs, sentences and
+  tags ignore the record that the route parameter `<entity>_id` or `<entity>`
+  names. On a route of yours with another name, such as `{id}`, an update that keeps
+  its own unique values is a 422 as a duplicate of itself. Rename the parameter.
+  ([#76](https://github.com/ThreeLeaf-com/Biblioteca/issues/76))
 
 ### Removed
 
