@@ -136,7 +136,7 @@ class SeriesController extends Controller
     )]
     public function show(string $series_id): SeriesResource
     {
-        $series = Series::with(['author', 'books'])->findOrFail($series_id);
+        $series = $this->findByUrlId(Series::with(['author', 'books']), $series_id);
 
         return new SeriesResource($series);
     }
@@ -182,7 +182,7 @@ class SeriesController extends Controller
     )]
     public function update(SeriesRequest $request, string $series_id): SeriesResource
     {
-        $series = Series::findOrFail($series_id);
+        $series = $this->findByUrlId(Series::query(), $series_id);
         $validatedData = $request->validated();
         $series = $this->seriesService->update($series, $validatedData);
 
@@ -216,7 +216,7 @@ class SeriesController extends Controller
     )]
     public function destroy(string $series_id): JsonResponse
     {
-        $series = Series::findOrFail($series_id);
+        $series = $this->findByUrlId(Series::query(), $series_id);
         $series->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);

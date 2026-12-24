@@ -124,7 +124,7 @@ class AnnotationController extends Controller
     )]
     public function show(string $annotation_id)
     {
-        $annotation = Annotation::findOrFail($annotation_id);
+        $annotation = $this->findByUrlId(Annotation::query(), $annotation_id);
 
         return new AnnotationResource($annotation);
     }
@@ -170,7 +170,7 @@ class AnnotationController extends Controller
     )]
     public function update(AnnotationRequest $request, string $annotation_id)
     {
-        $annotation = Annotation::findOrFail($annotation_id);
+        $annotation = $this->findByUrlId(Annotation::query(), $annotation_id);
         $validatedData = $request->validated();
         $annotation->update($validatedData);
 
@@ -204,7 +204,7 @@ class AnnotationController extends Controller
     )]
     public function destroy(string $annotation_id)
     {
-        $annotation = Annotation::findOrFail($annotation_id);
+        $annotation = $this->findByUrlId(Annotation::query(), $annotation_id);
         $annotation->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);

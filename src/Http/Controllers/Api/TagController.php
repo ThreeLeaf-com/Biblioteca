@@ -124,7 +124,7 @@ class TagController extends Controller
     )]
     public function show(string $tag_id): TagResource
     {
-        $tag = Tag::findOrFail($tag_id);
+        $tag = $this->findByUrlId(Tag::query(), $tag_id);
 
         return new TagResource($tag);
     }
@@ -170,7 +170,7 @@ class TagController extends Controller
     )]
     public function update(TagRequest $request, string $tag_id): TagResource
     {
-        $tag = Tag::findOrFail($tag_id);
+        $tag = $this->findByUrlId(Tag::query(), $tag_id);
         $validatedData = $request->validated();
         $tag->update($validatedData);
 
@@ -204,7 +204,7 @@ class TagController extends Controller
     )]
     public function destroy(string $tag_id): JsonResponse
     {
-        $tag = Tag::findOrFail($tag_id);
+        $tag = $this->findByUrlId(Tag::query(), $tag_id);
         $tag->delete();
 
         return response()->json(null, HttpCodes::HTTP_NO_CONTENT);

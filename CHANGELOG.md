@@ -114,6 +114,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PostgreSQL.** The value is now checked before the database reads it, as in all
   other requests. SQLite, MySQL and MariaDB already answered 422.
   ([#80](https://github.com/ThreeLeaf-com/Biblioteca/issues/80))
+- **An ID in the URL that is not a UUID is a 404, not a 500, on PostgreSQL.**
+  This applies to every endpoint that names a record in its URL, also on routes
+  that you register for the package controllers yourself. The ID no longer
+  reaches the database. SQLite, MySQL and MariaDB already answered 404 when no
+  record had the ID. The body is still checked first: an update with an invalid
+  body stays a 422. **Behaviour change:** the ID must have the standard form with
+  hyphens. A UUID without hyphens is now a 404; PostgreSQL accepted it, and so did
+  MariaDB 10.7 or later with the `mariadb` driver. A record whose key is not a
+  UUID is a 404 too. A host application can have stored one in a database that
+  keeps keys as text: the lists still show it, but these endpoints no longer
+  read, change or delete it.
+  ([#81](https://github.com/ThreeLeaf-com/Biblioteca/issues/81))
 - **OpenAPI: corrected responses and schemas.** Every create and update lists
   a 422 and none lists a 400. `BookResource` has a UUID string as `book_id`, an
   array as `series`, and no `number_in_series`. `SeriesResource` has `title` and

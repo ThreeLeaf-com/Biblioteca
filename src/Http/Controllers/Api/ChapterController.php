@@ -145,7 +145,7 @@ class ChapterController extends Controller
     )]
     public function show(string $chapter_id): JsonResource
     {
-        $chapter = Chapter::findOrFail($chapter_id);
+        $chapter = $this->findByUrlId(Chapter::query(), $chapter_id);
 
         return new ChapterResource($chapter);
     }
@@ -191,7 +191,7 @@ class ChapterController extends Controller
     )]
     public function update(ChapterRequest $request, string $chapter_id): JsonResource
     {
-        $chapter = Chapter::findOrFail($chapter_id);
+        $chapter = $this->findByUrlId(Chapter::query(), $chapter_id);
         $data = $request->validated();
         $chapter = $this->chapterService->update($chapter, $data);
 
@@ -225,6 +225,7 @@ class ChapterController extends Controller
     )]
     public function destroy(string $chapter_id): JsonResponse
     {
+        $this->requireUuid(Chapter::class, $chapter_id);
         $chapter = $this->chapterService->findOrFail($chapter_id);
         $this->chapterService->delete($chapter);
 
