@@ -34,8 +34,15 @@ class AuthorController extends Controller
                 response: 200,
                 description: 'Successful operation',
                 content: new OA\JsonContent(
-                    type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/AuthorResource'),
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/AuthorResource'),
+                        ),
+                    ],
+                    type: 'object',
                 ),
             ),
         ],
@@ -66,7 +73,11 @@ class AuthorController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Author created successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/AuthorResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AuthorResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
@@ -105,7 +116,11 @@ class AuthorController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(ref: '#/components/schemas/AuthorResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AuthorResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Author not found'),
         ],
@@ -146,7 +161,11 @@ class AuthorController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Author updated successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/AuthorResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AuthorResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Author not found'),
             new OA\Response(response: 422, description: 'Validation failed'),

@@ -17,6 +17,7 @@ use ThreeLeaf\Biblioteca\Models\Sentence;
  */
 #[OA\Schema(
     schema: 'SentenceResource',
+    required: ['sentence_id', 'paragraph_id', 'sentence_number', 'content'],
     properties: [
         new OA\Property(
             property: 'sentence_id',
@@ -32,9 +33,9 @@ use ThreeLeaf\Biblioteca\Models\Sentence;
         ),
         new OA\Property(
             property: 'sentence_number',
-            type: 'integer',
+            oneOf: [new OA\Schema(type: 'integer'), new OA\Schema(type: 'string', pattern: '^\d+$')],
             example: 1,
-            description: 'Number of the sentence within the paragraph',
+            description: 'Number of the sentence within the paragraph. A string only after a create or an update that sent a string of digits',
         ),
         new OA\Property(
             property: 'content',

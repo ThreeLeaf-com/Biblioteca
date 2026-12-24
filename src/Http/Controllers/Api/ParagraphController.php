@@ -31,8 +31,15 @@ class ParagraphController extends Controller
                 response: 200,
                 description: 'Successful operation',
                 content: new OA\JsonContent(
-                    type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/ParagraphResource'),
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/ParagraphResource'),
+                        ),
+                    ],
+                    type: 'object',
                 ),
             ),
         ],
@@ -63,7 +70,11 @@ class ParagraphController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Paragraph created successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/ParagraphResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/ParagraphResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 422, description: 'Validation failed'),
         ],
@@ -102,7 +113,11 @@ class ParagraphController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(ref: '#/components/schemas/ParagraphResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/ParagraphResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Paragraph not found'),
         ],
@@ -143,7 +158,11 @@ class ParagraphController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paragraph updated successfully',
-                content: new OA\JsonContent(ref: '#/components/schemas/ParagraphResource'),
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/ParagraphResource')],
+                    type: 'object',
+                ),
             ),
             new OA\Response(response: 404, description: 'Paragraph not found'),
             new OA\Response(response: 422, description: 'Validation failed'),

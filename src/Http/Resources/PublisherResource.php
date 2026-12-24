@@ -14,6 +14,7 @@ use ThreeLeaf\Biblioteca\Models\Publisher;
  */
 #[OA\Schema(
     schema: 'PublisherResource',
+    required: ['publisher_id', 'name', 'address', 'website'],
     properties: [
         new OA\Property(
             property: 'publisher_id',
@@ -32,18 +33,20 @@ use ThreeLeaf\Biblioteca\Models\Publisher;
             type: 'string',
             example: '123 Publishing Lane, New York, NY',
             description: 'Address of the publisher',
+            nullable: true,
         ),
         new OA\Property(
             property: 'website',
             type: 'string',
             example: 'https://www.penguinrandomhouse.com',
             description: 'Website of the publisher',
+            nullable: true,
         ),
         new OA\Property(
             property: 'books',
             type: 'array',
             items: new OA\Items(ref: '#/components/schemas/BookResource'),
-            description: 'The books published by this publisher',
+            description: 'The books published by this publisher. The package endpoints do not return this key. It is present only when the host application has loaded the relation',
         ),
     ],
 )]

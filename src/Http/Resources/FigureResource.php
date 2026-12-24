@@ -17,6 +17,7 @@ use ThreeLeaf\Biblioteca\Models\Figure;
  */
 #[OA\Schema(
     schema: 'FigureResource',
+    required: ['figure_id', 'chapter_id', 'figure_label', 'caption', 'image_url', 'description'],
     properties: [
         new OA\Property(
             property: 'figure_id',
@@ -41,18 +42,21 @@ use ThreeLeaf\Biblioteca\Models\Figure;
             type: 'string',
             example: 'A detailed diagram of the structure.',
             description: 'Caption of the figure',
+            nullable: true,
         ),
         new OA\Property(
             property: 'image_url',
             type: 'string',
             example: 'http://example.com/figure1.jpg',
             description: 'URL of the figure image',
+            nullable: true,
         ),
         new OA\Property(
             property: 'description',
             type: 'string',
             example: 'This figure depicts the structure of the main component.',
             description: 'Description of the figure',
+            nullable: true,
         ),
     ],
 )]
