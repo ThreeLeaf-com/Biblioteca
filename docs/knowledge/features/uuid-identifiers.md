@@ -4,7 +4,7 @@ title: UUID Identifiers
 description: The package's UUID primary-key scheme, including the deterministic X.500 keys the core models derive from their own content.
 resource: src/Utils/UuidUtil.php
 tags: [feature, uuid, identifiers]
-timestamp: 2026-12-04T00:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # UUID Identifiers
@@ -47,6 +47,53 @@ identical identifying fields collide on the primary key rather than coexisting.
 For `Author` that is `(first_name, last_name)`; for `Paragraph` it is
 `(chapter_id, paragraph_number)`.
 
+### A new record with the old name of a renamed record
+
+A renamed record keeps the key of its old name. A new record with that old name
+derives the same key. The
+[`DerivesUuidKey`](../../../src/Traits/DerivesUuidKey.php) trait, which all seven
+models use, handles this before each insert. It reads the record that holds the
+key:
+
+| Record that holds the key                         | What the new record does                       |
+| ------------------------------------------------- | ---------------------------------------------- |
+| None                                              | Uses the key                                   |
+| It has other identifying fields, after a change   | Tries the next key                             |
+| It has the same identifying fields                | Uses the key, so the database rejects the copy |
+
+The next key is `generateX500Uuid("uid=<key>")`, so the sequence is fixed. This
+matters when a chapter is parsed again: the paragraphs and sentences are deleted
+and created, and they must get the same keys or their annotations are detached.
+
+"Changed" includes a new number, and a move to another book, chapter or
+paragraph. The stored record is never changed.
+
+The alternatives were worse. To give the renamed record a new key would break
+every reference to it. To answer 422 would block the old name for as long as the
+renamed record exists, although no record has that name.
+
+Consequences:
+
+- **You cannot always compute the ID from the fields.** After a rename and a new
+  create, the derived key belongs to the renamed record. An importer that
+  computes IDs must look records up by their fields when records can be renamed.
+- **A key that was read before the insert is kept.** `$model->getKey()` on a
+  model that is not stored derives the key and sets it. The caller can already
+  have used that key, so the trait does not replace it, and the insert fails if
+  the key belongs to a renamed record.
+- **A later key is stable only while the renamed record is stored.** When that
+  record is deleted, its key is free, and the next create uses it. Example: a
+  paragraph was moved to another chapter, and a parse of that chapter deletes it.
+  The next parse of the first chapter then gives the new paragraph the first key,
+  and annotations on its former key are detached.
+- **Each create does one more read** of the primary key, and one more for each
+  renamed record that holds a key of the sequence.
+- **A book without a publisher has a weaker guard.** The unique index treats a
+  null `publisher_id` as different from every other, so only the key rejects a
+  duplicate. When a renamed book is deleted, its key is free again. A second copy
+  of a book that already uses a later key of the sequence can then be stored
+  through Eloquent. The API requires a publisher.
+
 ## Framework-generated keys
 
 The remaining eight entity models — `Annotation`, `Bibliography`, `Figure`,
@@ -54,8 +101,8 @@ The remaining eight entity models — `Annotation`, `Bibliography`, `Figure`,
 rely on Laravel's `HasUuids` concern to supply the key on insert. `HasUuids`
 generates the key through `Str`, which needs `ramsey/uuid`; this package
 requires it directly, because `illuminate/support` only suggests it. (The seven
-models above declare `HasUuids` as well; their accessor is what actually supplies
-their key.)
+models above declare `HasUuids` as well; their accessor and the
+`DerivesUuidKey` trait supply their key.)
 
 **These keys are time-ordered, not random,** and exactly which flavour depends on
 the framework version the host application resolves. Under Laravel 13,
@@ -126,6 +173,9 @@ See [Domain Model](/data/models/domain-model.md).
 
 # Citations
 
+- Verified 2026-12-24 by execution — `DerivesUuidKeyTest` renames a record of
+  each of the seven models, creates the old name again through the API, and
+  compares the stored row of the renamed record before and after.
 - Verified 2026-09-04 against git HEAD — the seven `get<Entity>IdAttribute()`
   accessors and their distinguished-name formats read from `src/Models/Author.php:69`,
   `Publisher.php:70`, `Series.php:77`, `Book.php:125`, `Chapter.php:84`,

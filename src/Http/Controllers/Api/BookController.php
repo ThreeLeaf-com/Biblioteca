@@ -40,7 +40,7 @@ class BookController extends Controller
     )]
     public function index()
     {
-        $books = Book::with(['author.books:book_id,author_id', 'publisher', 'series', 'tags', 'genres'])->get();
+        $books = Book::with(['author', 'publisher', 'series', 'tags', 'genres'])->get();
 
         return BookResource::collection($books);
     }
@@ -62,6 +62,7 @@ class BookController extends Controller
                 description: 'Book created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/BookResource'),
             ),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(BookRequest $request)
@@ -133,6 +134,7 @@ class BookController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/BookResource'),
             ),
             new OA\Response(response: 404, description: 'Book not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(BookRequest $request, $book_id)

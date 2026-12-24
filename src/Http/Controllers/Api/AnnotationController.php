@@ -65,6 +65,7 @@ class AnnotationController extends Controller
                 description: 'Annotation created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/AnnotationResource'),
             ),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(AnnotationRequest $request)
@@ -145,6 +146,7 @@ class AnnotationController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/AnnotationResource'),
             ),
             new OA\Response(response: 404, description: 'Annotation not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(AnnotationRequest $request, string $annotation_id)

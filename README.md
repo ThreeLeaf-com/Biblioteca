@@ -52,13 +52,9 @@ The Biblioteca Model library includes the following data models:
    **Note**: Version 2.1.0+ supports Laravel 12 and 13. Version 2.0.0 supports Laravel 12 only.
    For Laravel 10 compatibility, use version ^1.0.
 
-2. Publish the package configuration:
+   Laravel discovers the service provider. The package has no configuration file to publish.
 
-   ```bash
-   php artisan vendor:publish --provider="ThreeLeaf\Biblioteca\BibliotecaServiceProvider"
-   ```
-
-3. Run migrations to create the necessary database tables:
+2. Run migrations to create the necessary database tables:
 
    ```bash
    php artisan migrate

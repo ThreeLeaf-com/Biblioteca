@@ -9,18 +9,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **An index for annotation reads.** A new migration adds the index
-  `b_annotations_reference_index` on `reference_id` and `reference_type` to
-  `b_annotations`. Before, each read of `$paragraph->annotations` or
+- **An index for annotation reads.** A new migration adds an index on
+  `reference_id` and `reference_type` to `b_annotations`. Laravel generates its
+  name, so the name follows the table prefix settings of the connection. Before, each read of `$paragraph->annotations` or
   `$sentence->annotations` read the whole table. Run the migrations after the
   upgrade; on a very large table the index takes time to build. No data changes.
-  To drop only the index again, run `migrate:rollback --step=1` while this is
-  the last migration that ran. Without `--step`, Laravel rolls back the whole
-  last batch, which on a fresh install includes the tables.
-  ([#23](https://github.com/ThreeLeaf-com/Biblioteca/issues/23))
+  To drop only the two new indexes again, run `migrate:rollback --step=2` while
+  these are the last migrations that ran. Without `--step`, Laravel rolls back
+  the whole last batch, which on a fresh install includes the tables. A host that
+  ran this migration from a development branch has the index with the fixed name
+  `b_annotations_reference_index`: reads work, but a rollback does not find the
+  index. Rename it to `b_annotations_reference_id_reference_type_index`, with
+  your prefix, first.
+  ([#23](https://github.com/ThreeLeaf-com/Biblioteca/issues/23),
+  [#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
+- **An index for the books of an author.** A new migration adds an index on
+  `author_id` to `b_books` on PostgreSQL and SQLite. MySQL and MariaDB already
+  have one for the foreign key, so the migration changes nothing there. It also
+  adds nothing if you have your own index on that column. A rollback drops the
+  index by its generated name, `b_books_author_id_index`, also when you created
+  an index with that name yourself.
+  ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
 
 ### Changed
 
+- **API change: the `author` object in book and series responses has no `books`
+  key.** Up to 3.0.4, `books` was there but always `[]`. The endpoints of
+  authors (`GET`, `POST` and `PUT` `authors`) still return `books`, now with the
+  IDs of the author's books; see "Fixed". A client that reads
+  `book.author.books` must read the author instead. Host code that builds an
+  `AuthorResource` itself gets `books` only if it loads the relation first, for
+  example with `$author->load('books')`.
+  ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
+- **The create of an author, publisher, series, book, chapter, paragraph or
+  sentence does at least one more read,** of the primary key. It makes the old name of a
+  renamed record usable again; see "Fixed".
+  ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
 - **PHP releases without the security fixes of 2026-12-17 are refused, and PHP
   8.2 is no longer supported.** The package now requires PHP
   `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1` instead of `>=8.2`. On an older PHP
@@ -33,10 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Behaviour change: `Author::books()` now returns the author's books.** The
   relation used `book_id` as its foreign key instead of `author_id`, so
   `$author->books` was always empty and `$author->books()->create([...])`
-  failed because it did not set `author_id`. The `books` array of every author
-  in an API response, which includes the `author` object in book and series
-  responses, had the same defect: it was always `[]` and now lists the IDs of
-  the author's books. Host code that worked around the empty relation with its
+  failed because it did not set `author_id`. The `books` array of an author in an
+  author response had the same defect: it was always `[]` and now lists the IDs
+  of the author's books. `$author->books()->update([...])` and `->delete()` in
+  host code matched no rows before, and now change or delete the author's books.
+  Host code that worked around the empty relation with its
   own query can use the relation.
   ([#24](https://github.com/ThreeLeaf-com/Biblioteca/issues/24))
 - **`migrate:rollback` works on MySQL and MariaDB.** `down()` in the migration
@@ -68,6 +93,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compared as plain text, so on Laravel versions that write the scope value into
   a rule string it can no longer add a column to the rule's query.
   ([#9](https://github.com/ThreeLeaf-com/Biblioteca/issues/9))
+
+- **The old name of a renamed record can be used again.** An author, publisher,
+  series, book, chapter, paragraph or sentence gets an ID that is derived from
+  its identifying fields, and keeps that ID after a rename, a new number or a
+  move. A new record with the old fields then got the same ID, and the create
+  failed with a database error (500). It now gets another ID. No stored ID and no
+  stored data changes, and a duplicate of a stored record is still rejected. Host
+  code that computes an ID from the fields must look up the record by its fields
+  instead if records can be renamed.
+  ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
+- **A duplicate tag, paragraph or sentence is now a 422, not a 500.** This
+  applies to a tag `name`, to a `paragraph_number` in the same chapter and to a
+  `sentence_number` in the same paragraph, on create and on update. An update
+  that keeps the record's own value is accepted, also on `Route::apiResource()`
+  routes. A `chapter_id` or `paragraph_id` that is not a UUID is rejected before
+  the database reads it.
+  ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
+- **OpenAPI: corrected responses and schemas.** Every create and update lists
+  a 422 and none lists a 400. `BookResource` has a UUID string as `book_id`, an
+  array as `series`, and no `number_in_series`. `SeriesResource` has `title` and
+  `subtitle` instead of `name`. `ChapterResource` has no `figures`. The responses
+  themselves did not change.
+  ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
 
 ## [3.0.4] - 2026-11-07
 

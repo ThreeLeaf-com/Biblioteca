@@ -9,6 +9,10 @@ use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Resources\SentenceResource;
 use ThreeLeaf\Biblioteca\Models\Paragraph;
 use ThreeLeaf\Biblioteca\Models\Sentence;
+use PHPUnit\Framework\Attributes\TestWith;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use ThreeLeaf\Biblioteca\Http\Controllers\Api\SentenceController;
 use PHPUnit\Framework\Attributes\Test;
 
 /** Test {@link SentenceController}. */
@@ -113,5 +117,67 @@ class SentenceControllerTest extends TestCase
         $this->assertDatabaseMissing(Sentence::TABLE_NAME, [
             'sentence_id' => $sentence->sentence_id,
         ]);
+    }
+
+    /**
+     * {@link SentenceController::store()} rejects a number that the paragraph already uses, and accepts it for a
+     * different paragraph.
+     * @see {@link SentenceRequest::rules()}
+     */
+    #[Test]
+    public function storeDuplicateSentenceIsRejected(): void
+    {
+        $existing = Sentence::factory()->create(['sentence_number' => 1]);
+        $data = ['sentence_number' => 1, 'content' => 'Text.'];
+
+        $this->postJson(route('sentences.store'), ['paragraph_id' => $existing->paragraph_id, ...$data])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['sentence_number' => 'This paragraph already has a sentence with this number.']);
+        $this->postJson(route('sentences.store'), ['paragraph_id' => Paragraph::factory()->create()->paragraph_id, ...$data])
+            ->assertStatus(HttpCodes::HTTP_CREATED);
+    }
+
+    /**
+     * {@link SentenceController::update()} accepts the sentence's own number and rejects the number of a different
+     * sentence, on the package route and on a resource route, where the parameter is named <code>sentence</code>.
+     * @see {@link SentenceRequest::rules()}
+     */
+    #[Test]
+    #[TestWith(['api/sentences'])]
+    #[TestWith(['resource/sentences'])]
+    public function updateSentenceChecksOnlyOtherSentences(string $path): void
+    {
+        Route::apiResource('resource/sentences', SentenceController::class);
+        $existing = Sentence::factory()->create(['sentence_number' => 1]);
+        $sentence = Sentence::factory()->create(['paragraph_id' => $existing->paragraph_id, 'sentence_number' => 2]);
+        $data = ['paragraph_id' => $existing->paragraph_id, 'content' => 'New text.'];
+
+        $this->putJson("$path/$sentence->sentence_id", ['sentence_number' => 2, ...$data])
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonPath('data.content', 'New text.');
+        $this->putJson("$path/$sentence->sentence_id", ['sentence_number' => 1, ...$data])
+            ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['sentence_number']);
+        $this->assertDatabaseHas(Sentence::TABLE_NAME, ['sentence_id' => $sentence->sentence_id, 'sentence_number' => 2]);
+    }
+
+    /**
+     * {@link SentenceController::store()} rejects a paragraph ID that is not a UUID string before any query uses it. A
+     * database with a native UUID type fails on such a query; SQLite does not.
+     * @see {@link SentenceRequest::rules()}
+     */
+    #[Test]
+    public function storeSentenceWithInvalidParagraphIdIsRejected(): void
+    {
+        foreach ([['not-a-uuid'], 'not-a-uuid'] as $paragraphId) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+
+            $this->postJson(route('sentences.store'), ['paragraph_id' => $paragraphId, 'sentence_number' => 1, 'content' => 'Text.'])
+                ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+                ->assertJsonValidationErrors(['paragraph_id']);
+
+            $this->assertNotContains('not-a-uuid', array_merge(...array_column(DB::getQueryLog(), 'bindings')));
+        }
     }
 }

@@ -3,7 +3,9 @@
 namespace ThreeLeaf\Biblioteca\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use ThreeLeaf\Biblioteca\Http\Requests\Concerns\ReadsUuidInput;
 use ThreeLeaf\Biblioteca\Models\Paragraph;
 use ThreeLeaf\Biblioteca\Models\Sentence;
 
@@ -38,6 +40,8 @@ use ThreeLeaf\Biblioteca\Models\Sentence;
 )]
 class SentenceRequest extends FormRequest
 {
+    use ReadsUuidInput;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -56,10 +60,34 @@ class SentenceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'paragraph_id' => ['required', 'exists:' . Paragraph::TABLE_NAME . ',paragraph_id', 'uuid',],
-            'sentence_number' => ['required', 'integer', 'min:1',],
-            'content' => ['required', 'string',],
+            'paragraph_id' => ['bail', 'required', 'uuid', 'exists:' . Paragraph::TABLE_NAME . ',paragraph_id'],
+            'sentence_number' => [
+                'bail',
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique(Sentence::TABLE_NAME)
+                    ->where('paragraph_id', $this->uuidInput('paragraph_id'))
+                    /* The package routes name the parameter sentence_id; Route::apiResource() names it sentence. */
+                    ->ignore(
+                        $this->uuidRouteParameter('sentence_id') ?? $this->uuidRouteParameter('sentence'),
+                        'sentence_id'
+                    ),
+            ],
+            'content' => ['required', 'string'],
         ];
+    }
 
+    /**
+     * Get the custom validation message for the composite unique key.
+     *
+     * @return array<string, string> The message, keyed by attribute and rule.
+     * @noinspection PhpMissingParentCallCommonInspection
+     */
+    public function messages(): array
+    {
+        return [
+            'sentence_number.unique' => 'This paragraph already has a sentence with this number.',
+        ];
     }
 }

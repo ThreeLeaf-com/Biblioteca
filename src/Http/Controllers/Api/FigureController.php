@@ -65,7 +65,7 @@ class FigureController extends Controller
                 description: 'Figure created successfully',
                 content: new OA\JsonContent(ref: '#/components/schemas/FigureResource'),
             ),
-            new OA\Response(response: 400, description: 'Bad Request'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function store(FigureRequest $request)
@@ -146,6 +146,7 @@ class FigureController extends Controller
                 content: new OA\JsonContent(ref: '#/components/schemas/FigureResource'),
             ),
             new OA\Response(response: 404, description: 'Figure not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
         ],
     )]
     public function update(FigureRequest $request, string $figure_id): FigureResource
