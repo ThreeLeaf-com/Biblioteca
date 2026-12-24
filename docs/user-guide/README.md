@@ -416,6 +416,10 @@ The package ships an example route file at
 entities plus an aggregate `GET library` endpoint. See
 [REST Endpoints](../knowledge/api/rest-endpoints.md) for the complete list.
 
+Send `Accept: application/json` with every request. Without it, Laravel can
+answer a validation error with a redirect instead of a `422`, also for
+`GET chapters?bookId=...`.
+
 ### Option A — write your own routes
 
 Point your own routes at the package's controllers, or at your own:

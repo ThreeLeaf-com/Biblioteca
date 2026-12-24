@@ -170,4 +170,28 @@ class OpenApiDocumentTest extends TestCase
 
         $this->assertSame(24, $checked, 'Eleven creates, eleven updates, and the tags and genres of a book.');
     }
+
+    /** The number of a chapter, paragraph or sentence is an integer in the document, and has no other form. */
+    #[Test]
+    public function numbersAreIntegers(): void
+    {
+        $schemas = json_decode(self::$document->toJson(), true)['components']['schemas'];
+
+        foreach (['Chapter' => 'chapter_number', 'Paragraph' => 'paragraph_number', 'Sentence' => 'sentence_number'] as $name => $key) {
+            foreach (["{$name}Request", "{$name}Resource"] as $schema) {
+                $this->assertSame('integer', $schemas[$schema]['properties'][$key]['type'] ?? null, "$schema.$key");
+            }
+        }
+    }
+
+    /** The list of chapters documents that its filter is a UUID, and the answer to another value. */
+    #[Test]
+    public function chapterFilterIsDocumented(): void
+    {
+        $operation = json_decode(self::$document->toJson(), true)['paths']['/api/chapters']['get'];
+
+        $this->assertSame('bookId', $operation['parameters'][0]['name']);
+        $this->assertSame(['type' => 'string', 'format' => 'uuid'], $operation['parameters'][0]['schema']);
+        $this->assertArrayHasKey('422', $operation['responses']);
+    }
 }

@@ -111,6 +111,29 @@ class BookControllerTest extends TestCase
     }
 
     /**
+     * A <code>number_in_series</code> in the body of a book is ignored, as every unknown field is. The
+     * <code>book_ids</code> of the series set the order of its books.
+     * @see {@link BookRequest::rules()}
+     */
+    #[Test]
+    public function numberInSeriesIsIgnored(): void
+    {
+        $data = [
+            'title' => $this->faker->sentence(),
+            'author_id' => Author::factory()->create()->author_id,
+            'publisher_id' => Publisher::factory()->create()->publisher_id,
+            'number_in_series' => 'first',
+        ];
+
+        $response = $this->postJson(route('books.store'), $data)
+            ->assertStatus(HttpCodes::HTTP_CREATED)
+            ->assertJsonMissingPath('data.number_in_series');
+        $this->putJson(route('books.update', $response->json('data.book_id')), $data)
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonMissingPath('data.number_in_series');
+    }
+
+    /**
      * {@link BookController::show()}.
      * @see {@link BookResource::toArray()}
      */

@@ -74,6 +74,11 @@ class Paragraph extends Model
         'content',
     ];
 
+    /** @var array<string, string> The attributes to cast. A request can send the number as a string, such as <code>"7"</code>. */
+    protected $casts = [
+        'paragraph_number' => 'integer',
+    ];
+
     /**
      * Get the paragraph ID attribute.
      *

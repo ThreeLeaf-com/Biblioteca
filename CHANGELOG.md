@@ -51,6 +51,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   release, Composer does not install this version and can select an older one:
   update PHP first. PHP 8.2 gets no security fixes after 2026-12-31.
   ([#63](https://github.com/ThreeLeaf-com/Biblioteca/issues/63))
+- **API change: `GET /api/chapters?bookId=...` with an invalid `bookId` is a 422.**
+  A value that is not a UUID gave an empty list on SQLite, MySQL and MariaDB and
+  a 500 on PostgreSQL, `bookId[]=...` was a 500 on every database, and `bookId=0`
+  listed the chapters of all books. A UUID
+  without hyphens is a 422 too; PostgreSQL accepted it, and so did MariaDB 10.7 or
+  later with the `mariadb` driver. A UUID that no book has still gives an empty
+  list, and an empty `bookId` still lists the chapters of all books.
+  ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
+- **API change: chapter, paragraph and sentence numbers are always integers.**
+  A create or an update that sent `"7"` or `"+7"` as `chapter_number`,
+  `paragraph_number` or `sentence_number` could return the value as it was sent,
+  and a later read returned the integer. The models now cast the three attributes,
+  also in host code: `$chapter->chapter_number` is an integer as soon as it is
+  set. The ID of a new record is derived from the integer too, so `"+7"` and `7`
+  give the same ID.
+  ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
+
+### Removed
+
+- **`number_in_series` in the body of a book.** The API checked that it was an
+  integer and then dropped it. It is now ignored like every unknown field, so a
+  value that is not an integer is no longer a 422. The `book_ids` of a series set
+  the order of its books.
+  ([#79](https://github.com/ThreeLeaf-com/Biblioteca/issues/79))
 
 ### Fixed
 
@@ -142,9 +166,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     genre or publisher, `chapters` of a book, `paragraphs` of a chapter,
     `sentences` of a paragraph, or `reference` of an annotation.
   - The two endpoints for the tags of a book describe their `message`.
-  - The numbers of chapters, paragraphs and sentences are an integer or a string
-    of digits: a create or an update can return a string if the request sent one.
-  - `number_in_series` in the body of a book says that the value is not stored.
   ([#75](https://github.com/ThreeLeaf-com/Biblioteca/issues/75))
 
 ## [3.0.4] - 2026-11-07

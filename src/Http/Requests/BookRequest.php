@@ -69,12 +69,6 @@ use ThreeLeaf\Biblioteca\Models\Publisher;
             example: 'An intriguing tale of mystery and discovery.',
             description: 'Summary of the book',
         ),
-        new OA\Property(
-            property: 'number_in_series',
-            type: 'integer',
-            example: 1,
-            description: 'Must be an integer, but is not stored and not returned. The order of the books in a series is set with the book_ids of the series',
-        ),
     ],
 )]
 class BookRequest extends FormRequest
@@ -120,7 +114,6 @@ class BookRequest extends FormRequest
             'suggested_citation' => ['nullable', 'string'],
             'cover_image_url' => ['nullable', 'url'],
             'summary' => ['nullable', 'string'],
-            'number_in_series' => ['nullable', 'integer'],
         ];
     }
 

@@ -125,6 +125,10 @@ constraint appear:
   column also accepts other forms, for example without hyphens. Laravel creates
   one on PostgreSQL, and on MariaDB 10.7 or later with the `mariadb` driver.
 
+- **The `bookId` filter of `chapters.index`** — the only query parameter that
+  the package reads. The controller checks it with the `uuid` rule, so an invalid
+  value is a 422 and reaches no query.
+
 Table names come from the model `TABLE_NAME` constants rather than string
 literals, so a rule cannot drift away from the schema.
 
