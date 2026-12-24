@@ -4,12 +4,14 @@ namespace Tests\Feature\Http\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Resources\FigureResource;
 use ThreeLeaf\Biblioteca\Models\Chapter;
 use ThreeLeaf\Biblioteca\Models\Figure;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /** Test {@link FigureController}. */
 class FigureControllerTest extends TestCase
@@ -119,5 +121,30 @@ class FigureControllerTest extends TestCase
         $this->assertDatabaseMissing(Figure::TABLE_NAME, [
             'figure_id' => $figure->figure_id,
         ]);
+    }
+
+    /**
+     * {@link FigureController::store()} and {@link FigureController::update()} reject a chapter ID that is not a UUID
+     * string before any query uses it. A database with a native UUID type fails on such a query; SQLite does not.
+     * @see {@link FigureRequest::rules()}
+     */
+    #[Test]
+    #[TestWith(['not-a-uuid'])]
+    #[TestWith([['not-a-uuid']])]
+    public function invalidChapterIdIsRejectedBeforeAnyQuery(string|array $chapterId): void
+    {
+        $figure = Figure::factory()->create();
+        $data = [...$figure->only($figure->getFillable()), 'chapter_id' => $chapterId];
+
+        foreach (['post' => route('figures.store'), 'put' => route('figures.update', $figure)] as $method => $url) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+
+            $this->json($method, $url, $data)
+                ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
+                ->assertJsonValidationErrors(['chapter_id']);
+
+            $this->assertNotContains('not-a-uuid', array_merge(...array_column(DB::getQueryLog(), 'bindings')));
+        }
     }
 }

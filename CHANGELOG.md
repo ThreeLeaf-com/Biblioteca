@@ -110,6 +110,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   routes. A `chapter_id` or `paragraph_id` that is not a UUID is rejected before
   the database reads it.
   ([#72](https://github.com/ThreeLeaf-com/Biblioteca/issues/72))
+- **A figure with a `chapter_id` that is not a UUID is a 422, not a 500, on
+  PostgreSQL.** The value is now checked before the database reads it, as in all
+  other requests. SQLite, MySQL and MariaDB already answered 422.
+  ([#80](https://github.com/ThreeLeaf-com/Biblioteca/issues/80))
 - **OpenAPI: corrected responses and schemas.** Every create and update lists
   a 422 and none lists a 400. `BookResource` has a UUID string as `book_id`, an
   array as `series`, and no `number_in_series`. `SeriesResource` has `title` and
