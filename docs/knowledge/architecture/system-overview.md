@@ -74,9 +74,9 @@ The `register()` method binds nothing.
 
 [`composer.json`](../../../composer.json) requires PHP
 `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1` and `illuminate/database` and
-`illuminate/support` at `^12.0 || ^13.0`. There is no CI; see
-[Testing Strategy](/testing/strategy.md) for how both Laravel majors are
-checked.
+`illuminate/support` at `^13.0`. Laravel 12 is not supported: on PHP 8.6, the
+first request of its test suite fails on a deprecation in Laravel 12 itself.
+There is no CI; see [Testing Strategy](/testing/strategy.md).
 
 The PHP constraint has one range for each minor version. Each range starts at
 the release that contains the
@@ -98,10 +98,10 @@ run `composer config platform.php 8.3.38`, and then run `composer update`. Do
 not commit the changes that these commands make.
 
 `composer.json` also requires two packages that `illuminate/support` only suggests:
-`symfony/uid` at `^7.2 || ^8.0`, because `UuidUtil` imports
+`symfony/uid` at `^7.4 || ^8.0`, because `UuidUtil` imports
 `Symfony\Component\Uid\Uuid`, and `ramsey/uuid` at `^4.7`, because the
 `HasUuids` models generate their keys through `Str::uuid7()`. Each range
-covers what Laravel 12 and Laravel 13 require, so it never forces a Laravel
+covers what Laravel 13 requires, so it never forces a Laravel
 application to change its installed version. See
 [UUID Identifiers](/features/uuid-identifiers.md).
 

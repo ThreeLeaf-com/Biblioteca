@@ -41,10 +41,10 @@ kernel.
 
 There is no CI test workflow. Tests run locally: the weekly Dependabot sweep runs
 each Dependabot pull request's tests on a local machine before it merges it.
-The `^12.0 || ^13.0` constraint in [`composer.json`](../../../composer.json) is
-checked by hand. To prove one Laravel major, rewrite the `illuminate/database`
-and `illuminate/support` constraints with `composer require --no-update`, run
-`composer update -W`, and run the suite. Tests run on SQLite, so `pdo_sqlite`
+The package supports one Laravel major, 13. [`composer.json`](../../../composer.json)
+requires it, and `composer.lock` has one of its releases. To check the lowest
+versions that the package allows, run `composer update --prefer-lowest` in a copy
+of the checkout, and run the suite there. Tests run on SQLite, so `pdo_sqlite`
 must be installed.
 
 ## Runtime dependencies the suite cannot see
@@ -56,7 +56,7 @@ consumer that requires only `illuminate/database` and `illuminate/support`.
 [`ComposerRequirementsTest`](../../../tests/Unit/ComposerRequirementsTest.php)
 reads `composer.json` directly to keep `symfony/uid` and `ramsey/uuid` in
 `require`, and uses `composer/semver` to check that each constraint admits the
-versions Laravel 12 and Laravel 13 require.
+versions that Laravel 13 requires.
 
 The same test checks the PHP constraint with the releases on each side of every
 minor version's security floor, and checks that `config.platform.php` and

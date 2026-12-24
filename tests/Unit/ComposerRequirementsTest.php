@@ -48,7 +48,7 @@ class ComposerRequirementsTest extends TestCase
     /**
      * The runtime packages to check, with the versions their constraint must admit and reject.
      *
-     * The admitted versions include the lowest that Laravel 12 and Laravel 13 each require and
+     * The admitted versions include the lowest that Laravel 13 requires and
      * versions near the top of each allowed major, so neither a raised floor nor a pin to one
      * minor version passes: either would force a Laravel application to change the package.
      *
@@ -58,7 +58,9 @@ class ComposerRequirementsTest extends TestCase
     public static function runtimePackages(): array
     {
         return [
-            'symfony/uid' => ['symfony/uid', ['7.2.0', '7.4.0', '7.99.0', '8.0.0', '8.99.0'], ['7.1.99', '9.0.0']],
+            'symfony/uid' => ['symfony/uid', ['7.4.0', '7.99.0', '8.0.0', '8.99.0'], ['7.3.99', '9.0.0']],
+            'illuminate/database' => ['illuminate/database', ['13.0.0', '13.99.0'], ['12.99.0', '14.0.0']],
+            'illuminate/support' => ['illuminate/support', ['13.0.0', '13.99.0'], ['12.99.0', '14.0.0']],
             'ramsey/uuid' => ['ramsey/uuid', ['4.7.0', '4.9.4', '4.99.0'], ['4.6.99', '5.0.0']],
         ];
     }
@@ -145,6 +147,19 @@ class ComposerRequirementsTest extends TestCase
         $constraint = self::runtimeRequirements()['php'];
 
         $this->assertSame($accepted, Semver::satisfies($version, $constraint), "PHP $version against $constraint.");
+    }
+
+    /** Test that the newest version in the changelog is the version of the package, with a date. */
+    #[Test]
+    public function changelogStartsWithTheVersionOfThePackage(): void
+    {
+        $changelog = file_get_contents(__DIR__ . '/../../CHANGELOG.md');
+
+        $this->assertSame(1, preg_match('/^## \[([^]]+)](?: - (\d{4}-\d\d-\d\d))?$/m', $changelog, $match));
+        if ($match[1] !== 'Unreleased') {
+            $this->assertSame(self::readJson('composer.json')['version'], $match[1]);
+            $this->assertArrayHasKey(2, $match, 'A version in the changelog must have a date.');
+        }
     }
 
     /** Test that the lock file is resolved for a PHP release that the package accepts. */
