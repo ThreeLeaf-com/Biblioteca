@@ -23,8 +23,8 @@
     },
     "require": {
         "php": "~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1",
-        "illuminate/database": "^13.0",
-        "illuminate/support": "^13.0",
+        "illuminate/database": "^13.32",
+        "illuminate/support": "^13.32",
         "ext-pdo": "*",
         "symfony/uid": "^7.4 || ^8.0",
         "ramsey/uuid": "^4.7"

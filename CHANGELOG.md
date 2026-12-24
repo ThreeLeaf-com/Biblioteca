@@ -41,11 +41,10 @@ everything to check, in one place.
 ### Changed
 
 - **Laravel 12 is no longer supported.** The package requires
-  `illuminate/database` and `illuminate/support` `^13.0`, and `symfony/uid`
+  `illuminate/database` and `illuminate/support` `^13.32`, and `symfony/uid`
   `^7.4 || ^8.0` as Laravel 13 does. In an application with Laravel 12, Composer
-  does not install this version: use `^2.3`, which supports Laravel 12 and 13. On
-  PHP 8.6, use Laravel 13.32 or later; older releases can fail on a deprecation in
-  Laravel itself.
+  does not install this version: use `^2.3`, which supports Laravel 12 and 13. Older
+  releases of Laravel 13 can fail on PHP 8.6, on a deprecation in Laravel itself.
   ([#76](https://github.com/ThreeLeaf-com/Biblioteca/issues/76))
 - **API change: the `author` object in book and series responses has no `books`
   key.** Up to 3.0.4, `books` was there but always `[]`. The endpoints of

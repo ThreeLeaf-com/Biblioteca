@@ -48,7 +48,8 @@ class ComposerRequirementsTest extends TestCase
     /**
      * The runtime packages to check, with the versions their constraint must admit and reject.
      *
-     * The admitted versions include the lowest that Laravel 13 requires and
+     * The admitted versions include the lowest that Laravel 13 requires, Laravel 13.32 as the first
+     * release that works on PHP 8.6, and
      * versions near the top of each allowed major, so neither a raised floor nor a pin to one
      * minor version passes: either would force a Laravel application to change the package.
      *
@@ -59,8 +60,8 @@ class ComposerRequirementsTest extends TestCase
     {
         return [
             'symfony/uid' => ['symfony/uid', ['7.4.0', '7.99.0', '8.0.0', '8.99.0'], ['7.3.99', '9.0.0']],
-            'illuminate/database' => ['illuminate/database', ['13.0.0', '13.99.0'], ['12.99.0', '14.0.0']],
-            'illuminate/support' => ['illuminate/support', ['13.0.0', '13.99.0'], ['12.99.0', '14.0.0']],
+            'illuminate/database' => ['illuminate/database', ['13.32.0', '13.99.0'], ['12.99.0', '13.31.99', '14.0.0']],
+            'illuminate/support' => ['illuminate/support', ['13.32.0', '13.99.0'], ['12.99.0', '13.31.99', '14.0.0']],
             'ramsey/uuid' => ['ramsey/uuid', ['4.7.0', '4.9.4', '4.99.0'], ['4.6.99', '5.0.0']],
         ];
     }

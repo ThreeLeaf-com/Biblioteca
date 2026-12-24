@@ -74,8 +74,8 @@ The `register()` method binds nothing.
 
 [`composer.json`](../../../composer.json) requires PHP
 `~8.3.38 || ~8.4.29 || ~8.5.14 || ^8.6.1` and `illuminate/database` and
-`illuminate/support` at `^13.0`. Laravel 12 is not supported: on PHP 8.6, the
-first request of its test suite fails on a deprecation in Laravel 12 itself.
+`illuminate/support` at `^13.32`. On PHP 8.6, Laravel 12 and older releases of
+Laravel 13 can fail on a deprecation in Laravel itself.
 There is no CI; see [Testing Strategy](/testing/strategy.md).
 
 The PHP constraint has one range for each minor version. Each range starts at
