@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers\Api;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response as HttpCodes;
 use Tests\Feature\TestCase;
 use ThreeLeaf\Biblioteca\Http\Controllers\Api\ChapterController;
@@ -36,6 +37,28 @@ class ChapterControllerTest extends TestCase
 
         $response->assertStatus(HttpCodes::HTTP_OK)
             ->assertJson($expectedData);
+    }
+
+    /**
+     * {@link ChapterController::index()} lists the chapters of one book, and of every book without a filter. A book
+     * that is not stored has no chapters, which is not an error. An empty filter is no filter.
+     */
+    #[Test]
+    public function indexChapterOfBook(): void
+    {
+        $chapter = Chapter::factory()->create();
+        Chapter::factory()->create();
+
+        $this->getJson("api/chapters?bookId=$chapter->book_id")
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.chapter_id', $chapter->chapter_id);
+        $this->getJson('api/chapters?bookId=' . Str::uuid())
+            ->assertStatus(HttpCodes::HTTP_OK)
+            ->assertExactJson(['data' => []]);
+        foreach (['api/chapters', 'api/chapters?bookId='] as $unfiltered) {
+            $this->getJson($unfiltered)->assertStatus(HttpCodes::HTTP_OK)->assertJsonCount(2, 'data');
+        }
     }
 
     /**

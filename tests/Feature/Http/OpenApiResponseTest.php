@@ -125,20 +125,24 @@ class OpenApiResponseTest extends TestCase
     }
 
     /**
-     * The numbers of chapters, paragraphs and sentences have the type that the request sent, and the document allows
-     * both types. A chapter with content is read again after it was parsed, so its number is an integer.
+     * The number of a chapter, paragraph or sentence comes back as an integer, also when the request sent another form
+     * that the validation accepts. A chapter with content is read again after it was parsed, and one without is not.
      */
     #[Test]
-    #[TestWith(['chapters', 'chapter_number', null, '7'])]
-    #[TestWith(['chapters', 'chapter_number', 'Some text.', 7])]
-    #[TestWith(['paragraphs', 'paragraph_number', 'Some text.', '7'])]
-    #[TestWith(['sentences', 'sentence_number', 'Some text.', '7'])]
-    public function numberSentAsStringMatchesTheDocument(string $entity, string $key, ?string $content, int|string $returned): void
+    #[TestWith(['chapters', 'chapter_number', null, '7', 7])]
+    #[TestWith(['chapters', 'chapter_number', null, '+7', 7])]
+    #[TestWith(['chapters', 'chapter_number', null, true, 1])]
+    #[TestWith(['chapters', 'chapter_number', 'Some text.', '7', 7])]
+    #[TestWith(['paragraphs', 'paragraph_number', 'Some text.', '+7', 7])]
+    #[TestWith(['paragraphs', 'paragraph_number', 'Some text.', true, 1])]
+    #[TestWith(['sentences', 'sentence_number', 'Some text.', '+7', 7])]
+    #[TestWith(['sentences', 'sentence_number', 'Some text.', true, 1])]
+    public function numberComesBackAsInteger(string $entity, string $key, ?string $content, string|bool $sent, int $returned): void
     {
         $document = $this->document();
         $record = self::MODELS[$entity]::factory()->create();
         $keyName = $record->getKeyName();
-        $data = [...$record->only($record->getFillable()), 'content' => $content, $key => '7'];
+        $data = [...$record->only($record->getFillable()), 'content' => $content, $key => $sent];
 
         foreach (['put' => "/api/$entity/{{$keyName}}", 'post' => "/api/$entity"] as $method => $path) {
             if ($method === 'post') {
@@ -151,7 +155,7 @@ class OpenApiResponseTest extends TestCase
             $this->assertMatchesSchema($schema['content']['application/json']['schema'], $response->json(), $document, $path);
         }
 
-        $this->getJson("/api/$entity/" . $response->json("data.$keyName"))->assertJsonPath("data.$key", 7);
+        $this->getJson("/api/$entity/" . $response->json("data.$keyName"))->assertJsonPath("data.$key", $returned);
     }
 
     /** The document has every route of the package, and no other. The names of the path parameters can differ. */

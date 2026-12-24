@@ -83,6 +83,19 @@ class UuidInputTest extends TestCase
         $this->assertRejectedWithoutQuery('PUT', "api/chapters/$chapter->chapter_id", ['book_id' => self::INVALID], 'book_id');
     }
 
+    /** An invalid ID in the filter of the list of chapters is a 422, and no query contains it. A value in the body is no filter. */
+    #[Test]
+    public function invalidBookInFilterReachesNoQuery(): void
+    {
+        $compact = str_replace('-', '', Chapter::factory()->create()->book_id);
+
+        foreach (['bookId=' . self::INVALID, 'bookId[]=' . self::INVALID, "bookId=$compact", 'bookId=0'] as $query) {
+            $this->assertRejectedWithoutQuery('GET', "api/chapters?$query", [], 'bookId');
+            $this->assertSame([], DB::getQueryLog(), $query);
+        }
+        $this->json('GET', 'api/chapters', ['bookId' => self::INVALID])->assertOk()->assertJsonCount(1, 'data');
+    }
+
     /** An invalid ID in the list of tags or genres of a book is a 422, and no query contains it. */
     #[Test]
     public function invalidTagOrGenreReachesNoQuery(): void
@@ -145,7 +158,7 @@ class UuidInputTest extends TestCase
             ->assertStatus(HttpCodes::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors([$field]);
 
-        $bindings = array_merge(...array_column(DB::getQueryLog(), 'bindings'));
+        $bindings = array_merge([], ...array_column(DB::getQueryLog(), 'bindings'));
         $this->assertNotContains(self::INVALID, $bindings, "$method $path");
     }
 }

@@ -33,9 +33,9 @@ use ThreeLeaf\Biblioteca\Models\Chapter;
         ),
         new OA\Property(
             property: 'chapter_number',
-            oneOf: [new OA\Schema(type: 'integer'), new OA\Schema(type: 'string', pattern: '^\d+$')],
+            type: 'integer',
             example: 1,
-            description: 'Number of the chapter in the book. A string only after a create or an update that sent a string of digits for a chapter without content',
+            description: 'Number of the chapter in the book',
         ),
         new OA\Property(
             property: 'title',
