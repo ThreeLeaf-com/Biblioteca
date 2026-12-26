@@ -4,7 +4,7 @@ title: Database Schema
 description: The b_-prefixed tables created by the package migrations, their keys, unique constraints, indexes, and foreign-key cascade behaviour.
 resource: database/migrations/2024_10_07_000000_create_bibliotecha_tables.php
 tags: [data, schema, migrations]
-timestamp: 2026-12-24T00:00:00Z
+timestamp: 2026-12-26T00:00:00Z
 ---
 
 # Database Schema
@@ -51,6 +51,36 @@ rather than in application code:
 | `b_paragraphs` | `(chapter_id, paragraph_number)`   |
 | `b_sentences`  | `(paragraph_id, sentence_number)`  |
 
+> **Caveat — `b_books` when `publisher_id` is `NULL`:** On SQLite, MySQL,
+> MariaDB, and PostgreSQL (by default), unique indexes treat `NULL` values as
+> distinct, so the `(title, author_id, publisher_id)` constraint does **not**
+> prevent duplicate `(title, author_id, NULL)` rows. Two paths can produce them:
+>
+> 1. **Publisher deletion (`onDelete('set null')`).** Two books with the same
+>    `(title, author_id)` under two different publishers are accepted on insert.
+>    Deleting both publishers sets `publisher_id` to `NULL` on both rows, leaving
+>    two `(title, author_id, NULL)` rows. A third insert with the same
+>    `(title, author_id)` and `publisher_id = NULL` is then also accepted,
+>    including through Eloquent, because its derived key (computed with an empty
+>    `o=` segment) differs from the keys derived for the two earlier publishers.
+> 2. **Derived-key reuse after deleting a reassigned book.** When host code
+>    creates a book without a publisher, assigns a publisher to it, creates a
+>    second book with the original fields (which receives the next key in the
+>    `DerivesUuidKey` sequence), and deletes the first book, the original
+>    derived key is free again. Creating another book with the same fields and a
+>    null publisher reuses that freed key and inserts a second
+>    `(title, author_id, NULL)` row. See
+>    [UUID Identifiers](/features/uuid-identifiers.md).
+>
+> The REST API requires `publisher_id` (`BookRequest`), so the second path is
+> reachable only through host code or direct writes; the first path can still
+> occur after publisher deletions. Keeping the existing constraint preserves
+> backward compatibility and cross-driver portability (SQLite, MySQL, MariaDB,
+> PostgreSQL) across 3.x releases. Enforcing uniqueness for null publishers would
+> require a schema change in a major release (for example, a partial unique index
+> or generated column, a sentinel publisher, or removing `publisher_id` from the
+> unique key).
+
 Because of these constraints, re-parsing a chapter must replace the existing
 child rows rather than append to them — see
 [Chapter Text Parsing](/features/chapter-text-parsing.md).
@@ -59,7 +89,9 @@ child rows rather than append to them — see
 
 Foreign keys use `onDelete('cascade')` throughout, with one exception:
 `b_books.publisher_id` uses `onDelete('set null')`, because `publisher_id` is
-nullable and a book outlives its publisher.
+nullable and a book outlives its publisher. Nulling `publisher_id` places the
+row outside the uniqueness guard on `(title, author_id, publisher_id)` — see
+[Ordering constraints](#ordering-constraints).
 
 Cascading means deleting one author removes that author's books **and series**,
 and with them every chapter, paragraph, sentence, note, figure, index entry,
@@ -161,6 +193,13 @@ migration creates several tables, drop them in the reverse of the create order.
 
 # Citations
 
+- Verified 2026-12-26 by execution on SQLite —
+  `ForeignKeyConstraintTest::deletingBothPublishersAllowsDuplicateBooksWithNullPublisher`
+  confirms deleting two publishers leaves two `(title, author_id, NULL)` rows
+  and allows a third Eloquent insert with the same title and author;
+  `DerivesUuidKeyTest::deletingReassignedBookAllowsDuplicateWithoutPublisher`
+  confirms deleting a book after assigning a publisher frees its derived key and
+  allows a duplicate `(title, author_id, NULL)` row.
 - Verified 2026-12-24 by execution on MariaDB 11.8 and PostgreSQL 17 — an
   installed schema with rows gets the annotation index from `migrate`, the index
   on `b_books.author_id` appears on PostgreSQL only, a rollback of two steps

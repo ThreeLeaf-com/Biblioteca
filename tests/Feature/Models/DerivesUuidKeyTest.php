@@ -111,6 +111,35 @@ class DerivesUuidKeyTest extends TestCase
         Book::create($data);
     }
 
+    /**
+     * Deleting a book that was reassigned from a null publisher to a publisher frees its derived key, so creating
+     * another book with the original fields stores a second row with a null publisher.
+     */
+    #[Test]
+    public function deletingReassignedBookAllowsDuplicateWithoutPublisher(): void
+    {
+        $data = ['title' => 'Untitled', 'author_id' => Author::factory()->create()->author_id];
+        $first = Book::create($data);
+        $derivedKey = $first->book_id;
+
+        $first->update(['publisher_id' => Publisher::factory()->create()->publisher_id]);
+        $second = Book::create($data);
+        $this->assertNotSame($derivedKey, $second->book_id);
+
+        $first->delete();
+        $third = Book::create($data);
+
+        $this->assertSame($derivedKey, $third->book_id);
+        $this->assertSame(
+            2,
+            DB::table(Book::TABLE_NAME)
+                ->where('title', $data['title'])
+                ->where('author_id', $data['author_id'])
+                ->whereNull('publisher_id')
+                ->count(),
+        );
+    }
+
     /** The same old name can be used again after each rename, and every record keeps its own key. */
     #[Test]
     public function oldNameCanBeUsedAfterEachRename(): void

@@ -17,8 +17,11 @@ use ThreeLeaf\Biblioteca\Utils\UuidUtil;
  * parsed again. After the renamed record is deleted, its key is free and is used first.
  *
  * When the record that holds a key has the same identifying fields, the new record is a duplicate. It keeps that
- * key, so the database rejects it. For a book without a publisher this is the only guard, because a unique index
- * treats null values as different.
+ * key, so the database rejects it. For a book without a publisher this is the only guard, because unique indexes
+ * on the supported drivers treat null values as different. Once a renamed or reassigned record is deleted and its
+ * derived key is freed, a new create with the same fields can insert a second row if another null-publisher book
+ * already holds a later key in the sequence. Rows whose publisher was later set to null hold keys derived from
+ * that publisher, so they do not guard the null-publisher key either.
  *
  * Use this trait together with {@link HasUuids}.
  *
