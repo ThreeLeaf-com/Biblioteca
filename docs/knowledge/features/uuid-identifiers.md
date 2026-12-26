@@ -4,7 +4,7 @@ title: UUID Identifiers
 description: The package's UUID primary-key scheme, including the deterministic X.500 keys the core models derive from their own content.
 resource: src/Utils/UuidUtil.php
 tags: [feature, uuid, identifiers]
-timestamp: 2026-12-24T00:00:00Z
+timestamp: 2026-12-26T00:00:00Z
 ---
 
 # UUID Identifiers
@@ -92,7 +92,10 @@ Consequences:
   null `publisher_id` as different from every other, so only the key rejects a
   duplicate. When a renamed book is deleted, its key is free again. A second copy
   of a book that already uses a later key of the sequence can then be stored
-  through Eloquent. The API requires a publisher.
+  through Eloquent. Deleting a publisher also leaves rows whose keys were derived
+  from that publisher, so they do not guard the null-publisher key either; see
+  [Database Schema](/data/models/database-schema.md#ordering-constraints). The
+  API requires a publisher.
 
 ## Framework-generated keys
 
@@ -173,6 +176,9 @@ See [Domain Model](/data/models/domain-model.md).
 
 # Citations
 
+- Verified 2026-12-26 against `src/Models/Book.php` and
+  `src/Traits/DerivesUuidKey.php` — publisher-deletion and derived-key
+  null-publisher caveats cross-referenced to `database-schema.md`.
 - Verified 2026-12-24 by execution — `DerivesUuidKeyTest` renames a record of
   each of the seven models, creates the old name again through the API, and
   compares the stored row of the renamed record before and after.

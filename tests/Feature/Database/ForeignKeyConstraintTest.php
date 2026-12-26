@@ -139,6 +139,66 @@ class ForeignKeyConstraintTest extends TestCase
     }
 
     /**
+     * Deleting two publishers for books sharing a title and author leaves duplicate null-publisher rows, and a third
+     * insert with a null publisher is also accepted because SQL unique indexes treat NULLs as distinct.
+     */
+    #[Test]
+    public function deletingBothPublishersAllowsDuplicateBooksWithNullPublisher(): void
+    {
+        $author = Author::factory()->create();
+        $firstPublisher = Publisher::factory()->create();
+        $secondPublisher = Publisher::factory()->create();
+        $title = 'Shared Title';
+
+        $firstBook = Book::create([
+            'title' => $title,
+            'author_id' => $author->author_id,
+            'publisher_id' => $firstPublisher->publisher_id,
+        ]);
+        $secondBook = Book::create([
+            'title' => $title,
+            'author_id' => $author->author_id,
+            'publisher_id' => $secondPublisher->publisher_id,
+        ]);
+
+        DB::table(Publisher::TABLE_NAME)
+            ->whereIn('publisher_id', [$firstPublisher->publisher_id, $secondPublisher->publisher_id])
+            ->delete();
+
+        $this->assertSame(
+            2,
+            DB::table(Book::TABLE_NAME)
+                ->where('title', $title)
+                ->where('author_id', $author->author_id)
+                ->whereNull('publisher_id')
+                ->count(),
+            'Deleting both publishers should leave two null-publisher rows.',
+        );
+
+        $thirdBook = Book::create([
+            'title' => $title,
+            'author_id' => $author->author_id,
+        ]);
+
+        $this->assertSame(
+            (new Book(['title' => $title, 'author_id' => $author->author_id]))->book_id,
+            $thirdBook->book_id,
+        );
+        $this->assertCount(
+            3,
+            array_unique([$firstBook->book_id, $secondBook->book_id, $thirdBook->book_id]),
+        );
+        $this->assertSame(
+            3,
+            DB::table(Book::TABLE_NAME)
+                ->where('title', $title)
+                ->where('author_id', $author->author_id)
+                ->whereNull('publisher_id')
+                ->count(),
+        );
+    }
+
+    /**
      * A deleted {@link Sentence} leaves its annotations behind.
      *
      * This is the one documented exception: b_annotations declares no foreign key, because
