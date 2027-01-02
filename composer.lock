@@ -5603,16 +5603,16 @@
         },
         {
             "name": "symfony/uid",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "980a866e9a9c5259235525251f1a427d102e4359"
+                "reference": "038d04a73270d2c6bffcb2e0c976ca47c3c68358"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/980a866e9a9c5259235525251f1a427d102e4359",
-                "reference": "980a866e9a9c5259235525251f1a427d102e4359",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/038d04a73270d2c6bffcb2e0c976ca47c3c68358",
+                "reference": "038d04a73270d2c6bffcb2e0c976ca47c3c68358",
                 "shasum": ""
             },
             "require": {
@@ -5663,7 +5663,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v8.2.1"
+                "source": "https://github.com/symfony/uid/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -5683,7 +5683,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T09:25:43+00:00"
+            "time": "2026-12-26T18:02:27+00:00"
         },
         {
             "name": "symfony/var-dumper",
